@@ -1,10 +1,10 @@
 {
  "owner": "Acme-finance-demo",
- "generatedAt": "2026-12-02T15:05:15+00:00",
- "scannedAt": "2026-12-02T15:00:06.051367315Z",
+ "generatedAt": "2026-12-03T19:28:27+00:00",
+ "scannedAt": "2026-12-03T19:25:56.141887631Z",
  "scanner": "Trivy 0.74.0",
- "runId": "46909148123",
- "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/46909148123",
+ "runId": "47184804739",
+ "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/47184804739",
  "repos": [
   {
    "slug": "Acme-finance-demo/auth-service",
@@ -1283,6 +1283,14 @@
   },
   {
    "repo": "Acme-finance-demo/web-app-sample",
+   "number": 60,
+   "title": "Bump node-forge from 1.3.1 to 1.4.4 in /vue-js",
+   "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/60",
+   "head": "dependabot/npm_and_yarn/vue-js/node-forge-1.4.4",
+   "createdAt": "2026-12-03T04:13:13Z"
+  },
+  {
+   "repo": "Acme-finance-demo/web-app-sample",
    "number": 59,
    "title": "Bump terser from 5.19.2 to 5.51.4 in /vue-js",
    "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/59",
@@ -1312,14 +1320,6 @@
    "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/56",
    "head": "cursor/cve-nanoid-048b",
    "createdAt": "2026-11-13T00:37:50Z"
-  },
-  {
-   "repo": "Acme-finance-demo/web-app-sample",
-   "number": 55,
-   "title": "Bump node-forge from 1.3.1 to 1.4.3 in /vue-js",
-   "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/55",
-   "head": "dependabot/npm_and_yarn/vue-js/node-forge-1.4.3",
-   "createdAt": "2026-11-04T21:36:50Z"
   },
   {
    "repo": "Acme-finance-demo/web-app-sample",
