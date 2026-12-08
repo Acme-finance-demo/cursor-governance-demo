@@ -1,10 +1,10 @@
 {
  "owner": "Acme-finance-demo",
- "generatedAt": "2026-12-07T00:06:47+00:00",
- "scannedAt": "2026-12-07T00:02:05.551571311Z",
+ "generatedAt": "2026-12-08T06:07:43+00:00",
+ "scannedAt": "2026-12-08T06:02:50.368158844Z",
  "scanner": "Trivy 0.74.0",
- "runId": "47719680486",
- "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/47719680486",
+ "runId": "47998940354",
+ "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/47998940354",
  "repos": [
   {
    "slug": "Acme-finance-demo/auth-service",
@@ -77,7 +77,7 @@
      ],
      "isDirectDependency": true,
      "isMajorBump": false,
-     "notes": "Set dependencies.lodash to ^4.18.1 or 4.18.1 and run npm install to refresh package-lock.json. Stays on major version 4 (minor/patch bump only). Blast radius is limited to this single direct package; review any use of _.template with untrusted options.imports keys even after upgrade. No npm overrides or catalog—version bump in package.json is the repo’s existing mechanism."
+     "notes": "Declared in dependencies as \"lodash\": \"4.17.20\"; lockfile resolves only that root copy. Recommended 4.18.1 satisfies scanner solutions (4.17.21, 4.17.23, 4.18.0) and the advisory text that names 4.18.1 for the template imports fix. Usage in this repo is limited (e.g. test require of lodash); 4.17→4.18 is still lodash 4.x with typically low API breakage risk compared to a 5.x major."
     }
    ]
   },
@@ -151,7 +151,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive from spring-boot-starter-logging → logback-classic. Boot 3.5.15 BOM ships logback 1.5.34, which also clears this CVE. ACE requires Janino plus writable config; low relevance for default Petclinic logging."
+     "notes": "Transitive via `spring-boot-starter-logging` (Logback is the default backend). PetClinic does not enable Logback conditional/Janino wiring by default, so exploitability is low, but the patch is a safe micro bump. Set `logback.version` in Maven properties or `ext['logback.version']` in Gradle, matching the existing Tomcat/Thymeleaf override style."
     },
     {
      "action": "auto_remediate",
@@ -170,7 +170,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Managed by Spring Boot BOM via spring-boot-starter-json/actuator. Boot 3.5.15 pins Jackson 2.21.4 (fixes some CVEs); ext['jackson-bom.version'] / <jackson-bom.version> override to 2.21.7 matches repo’s Tomcat/Thymeleaf override style. Reactive async-parser DoS is less relevant to servlet MVC but still on classpath."
+     "notes": "Transitive from Jackson on the Spring Boot BOM (starters / HTTP message conversion). 2.21.7 is the highest fix cited on the 2.19.x line across async-parser and regex DoS issues. Override `jackson-bom.version` (or equivalent Boot-managed property) in both builds; a newer Spring Boot release may eventually align the BOM without a manual pin."
     },
     {
      "action": "auto_remediate",
@@ -197,7 +197,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Same BOM-managed Jackson stack as jackson-core; align to 2.21.7 via BOM property override after Boot bump. PTV/Comparable issues matter only where polymorphic typing or untrusted JSON binds exotic types; Petclinic uses conventional DTOs."
+     "notes": "Transitive via Spring Boot; used for REST JSON and JPA/OpenAPI-style binding. 2.21.7 satisfies the highest patch levels for PTV bypasses, DoS, and DNS/Path issues listed. Keep `jackson-core` and `jackson-databind` on the same BOM version; PetClinic does not use default typing, but several CVEs still matter for ordinary HTTP deserialization."
     },
     {
      "action": "auto_remediate",
@@ -214,7 +214,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive from spring-boot-starter-actuator → micrometer-jakarta9. Fixed by Boot 3.5.15 BOM (micrometer 1.15.12). Exploitability requires crafted HTTP/gRPC hitting metrics paths."
+     "notes": "Transitive through `spring-boot-starter-actuator` (enabled in both builds). Actuator exposes HTTP metrics endpoints in typical deployments, so the HTTP/gRPC DoS fixes are relevant. Bump `micrometer.version` via BOM property or upgrade Spring Boot once it imports 1.15.12+."
     },
     {
      "action": "comment_only",
@@ -230,7 +230,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive via log4j-to-slf4j in starter-logging (bridge only; Logback is the backend). Boot 3.5.15 still pins log4j2 2.24.3—override log4j2.version / ext['log4j2.version'] to 2.25.5. Impact limited to JsonTemplateLayout MapMessage JSON paths."
+     "notes": "Transitive as part of Spring Boot’s logging bridges (`log4j-to-slf4j` / jul-to-slf4j stack), not the primary Log4j2 backend. Impact is limited to malformed JSON from `MapMessage` on JsonTemplateLayout paths; PetClinic uses Logback. Override `log4j2.version` on the Boot BOM for consistency."
     },
     {
      "action": "auto_remediate",
@@ -248,7 +248,7 @@
      ],
      "isDirectDependency": true,
      "isMajorBump": false,
-     "notes": "Declared in both builds without an explicit version (BOM-managed). Boot 3.5.15 raises to 42.7.11 but CVE-2026-54291 needs 42.7.12—set postgresql.version property / ext override. Runtime-only; affects PostgreSQL profile deployments."
+     "notes": "Only runtime JDBC driver declared without an explicit version in both `build.gradle` and `pom.xml`; used with the `postgres` profile. 42.7.12 is the highest fix across channel-binding and SCRAM issues. Set `postgresql.version` in the Boot parent properties (Maven) or the Gradle dependency-management extension, same as other BOM-managed drivers."
     },
     {
      "action": "auto_remediate",
@@ -264,7 +264,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Artifact is transitive from starters; version is set directly via Gradle Boot plugin 3.5.0 and Maven parent 3.5.0. Bump plugin/parent to 3.5.15 (CVE fix 3.5.14; 3.5.15 includes autoconfigure fix). Session-persistent temp-dir issue needs server.servlet.session.persistent=true."
+     "notes": "The `spring-boot` jar is transitive via starters; its version is set by the Gradle Boot plugin and Maven parent, not a direct coordinate. CVE-2026-40973 needs 3.5.14+; 3.5.15 also addresses related autoconfigure predictable-path issues. Bump plugin/parent version in both build entry points (Renovate already tracks Maven)."
     },
     {
      "action": "comment_only",
@@ -280,16 +280,16 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive from all starters. Advisory fix is 3.5.15 on the 3.5 line. Embedded Artemis is not used in Petclinic; local-host path issue is low practical risk."
+     "notes": "Transitive from every starter. Artemis embedded broker predictable data dir only matters if embedded Artemis is auto-configured; PetClinic does not use Artemis by default. Fixed by the same Spring Boot 3.5.15 parent/plugin bump as other Boot modules."
     },
     {
      "action": "auto_remediate",
-     "reason": "HIGH patch/minor bump 3.5.0 → 3.5.12",
+     "reason": "HIGH patch/minor bump 3.5.0 → 3.5.15",
      "outcome": "already_open",
      "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
      "package": "org.springframework.boot:spring-boot-starter-actuator",
      "currentVersion": "3.5.0",
-     "recommendedVersion": "3.5.12",
+     "recommendedVersion": "3.5.15",
      "severity": "HIGH",
      "cves": [
       "CVE-2026-22731",
@@ -297,7 +297,7 @@
      ],
      "isDirectDependency": true,
      "isMajorBump": false,
-     "notes": "Direct dependency (Maven compile, Gradle runtimeOnly). Starter version tracks Boot BOM—bump plugin/parent to ≥3.5.12; 3.5.15 is preferable for bundled fixes. Requires misconfigured health-group/additional paths overlapping secured endpoints."
+     "notes": "Declared directly in Maven and as `runtimeOnly` in Gradle (no separate version—inherits BOM). Health-group / Cloud Foundry actuator path auth bypass CVEs require 3.5.12+; align with overall Boot 3.5.15 bump. Review actuator exposure and security configuration after upgrade."
     },
     {
      "action": "auto_remediate",
@@ -316,7 +316,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive from spring-boot-starter-data-jpa. Version aligned with Boot BOM; parent bump to 3.5.12+ delivers 3.5.12 commons. DoS via property paths/Sort affects apps exposing attacker-controlled sort/path parameters."
+     "notes": "Transitive via `spring-boot-starter-data-jpa`; PetClinic uses Spring Data repositories and property paths in controllers. DoS fixes land in 3.5.12 on the 3.5 line—typically pulled by upgrading `spring-boot-starter-parent` / the Boot Gradle plugin rather than declaring this artifact directly."
     },
     {
      "action": "auto_remediate",
@@ -332,7 +332,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive from Spring starters. Boot 3.5.15 pulls Spring Framework 6.2.19, exceeding minimum fix 6.2.11. Relevant if @EnableMethodSecurity on generic hierarchy methods; verify Petclinic security config."
+     "notes": "Transitive foundation module. CVE-2025-41249 affects `@EnableMethodSecurity` on generic supertypes; PetClinic is a classic MVC/JPA app and may not use method security, but 6.2.11 is the cited fix. Usually satisfied by a Spring Boot release that upgrades the Framework BOM; optional `spring-framework.version` override if Boot 3.5.15 still ships an older patch."
     },
     {
      "action": "auto_remediate",
@@ -349,16 +349,16 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive via spring-webmvc. Fixed with spring-framework.version from Boot 3.5.15 (6.2.19). SpEL DoS requires evaluating attacker-supplied expressions."
+     "notes": "Transitive via Spring context/MVC. SpEL DoS CVEs matter only where user-controlled expressions are evaluated; PetClinic does not expose SpEL endpoints by default. Fix via Framework BOM / Boot upgrade to a line importing 6.2.19+."
     },
     {
-     "action": "comment_only",
-     "reason": "no safe version bump is available",
-     "outcome": "",
-     "prUrl": "",
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 6.2.7 → 6.2.19",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
      "package": "org.springframework:spring-web",
      "currentVersion": "6.2.7",
-     "recommendedVersion": "7.0.9",
+     "recommendedVersion": "6.2.19",
      "severity": "HIGH",
      "cves": [
       "CVE-2025-41234",
@@ -366,8 +366,8 @@
       "CVE-2026-59281"
      ],
      "isDirectDependency": false,
-     "isMajorBump": true,
-     "notes": "Transitive via spring-boot-starter-web. Boot 3.5.15 → Framework 6.2.19 fixes RFD (6.2.8+) and SSRF host parsing (6.2.19) but CVE-2026-59281 lists OSS fix only 7.0.9 (6.2.19 still affected). Full remediation needs Spring Framework 7 / Boot 4 or commercial 6.2.20."
+     "isMajorBump": false,
+     "notes": "Transitive via `spring-boot-starter-web`. 6.2.19 addresses RFD (non-ASCII Content-Disposition) and SSRF host-parsing issues relevant to download/URI patterns; CVE-2026-59281 lists only 7.0.9 as fix while affecting through 6.2.19—confirm whether a forthcoming 6.2.20+ patch ships with Boot 3.5.x or defer XSS fix until Framework 7 / Boot 4. PetClinic serves Thymeleaf HTML with field errors—review XSS advisory exposure."
     },
     {
      "action": "comment_only",
@@ -394,7 +394,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": true,
-     "notes": "Transitive via spring-boot-starter-web. Boot 3.5.15 (Framework 6.2.19) addresses many HIGH/MEDIUM static-resource/redirect/XSS CVEs but CRITICAL XsltView RCE (CVE-2026-47884) and SSE corruption (CVE-2026-47890) list OSS patch 7.0.9 only; 6.2.20 is enterprise-only. Petclinic uses Thymeleaf, not XsltView, but scanner still flags the library."
+     "notes": "Transitive via `spring-boot-starter-web`. Two CRITICAL CVEs (XsltView RCE/SSE corruption) list only Framework 7.0.9 as the solution while marking 6.2.0–6.2.19 affected; partial relief on the current line tops out at 6.2.19 for other HIGH/MEDIUM static-resource and XSS issues but does not close CRITICAL per advisory text. PetClinic uses Thymeleaf views, not XsltView, and Tomcat is pinned separately—still upgrade Boot/Framework as far as 3.5.x allows. Full CVE closure likely requires Spring Boot 4 / Framework 7, not a patch pin alone on Boot 3.5."
     }
    ]
   },
@@ -424,14 +424,14 @@
      "prUrl": "",
      "package": "go.mongodb.org/mongo-driver",
      "currentVersion": "v1.11.6",
-     "recommendedVersion": "1.17.7",
+     "recommendedVersion": "v1.17.7",
      "severity": "MEDIUM",
      "cves": [
       "CVE-2026-2303"
      ],
      "isDirectDependency": true,
      "isMajorBump": false,
-     "notes": "Declared in go.mod require block and used from models; bump with go get go.mongodb.org/mongo-driver@v1.17.7. CVE is in CGo GSSAPI/Kerberos bindings—low runtime risk if Kerberos auth is not enabled."
+     "notes": "Declared in go.mod require and imported for Mongo client, BSON, and primitives. CVE affects GSSAPI/Kerberos CGo on Linux/macOS; risk is lower if Kerberos auth is unused. Bump the direct require with `go get go.mongodb.org/mongo-driver@v1.17.7` and re-run tests—several minor releases may include driver/API behavior changes."
     },
     {
      "action": "comment_only",
@@ -440,7 +440,7 @@
      "prUrl": "",
      "package": "golang.org/x/crypto",
      "currentVersion": "v0.55.0",
-     "recommendedVersion": "0.56.0",
+     "recommendedVersion": "v0.56.0",
      "severity": "MEDIUM",
      "cves": [
       "CVE-2026-56855",
@@ -448,16 +448,16 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Indirect but explicitly pinned in go.mod (MVS); pulled by gin stack and mongo-driver. go get golang.org/x/crypto@v0.56.0 aligns with existing go.mod pattern. CVEs are golang.org/x/crypto/ssh DoS—not relevant unless the app imports and uses the ssh package."
+     "notes": "Indirect in go.mod (pulled by gin, validator, mongo-driver, and golang.org/x/net). CVEs are SSH server/client DoS paths; likely low impact unless this API terminates SSH. Fix with `go get golang.org/x/crypto@v0.56.0`—standard Go MVS pin, no parent BOM."
     },
     {
      "action": "auto_remediate",
-     "reason": "HIGH patch/minor bump v0.57.0 → 0.62.0",
+     "reason": "HIGH patch/minor bump v0.57.0 → v0.62.0",
      "outcome": "already_open",
      "prUrl": "https://github.com/Acme-finance-demo/web-app-sample/pull/58",
      "package": "golang.org/x/net",
      "currentVersion": "v0.57.0",
-     "recommendedVersion": "0.62.0",
+     "recommendedVersion": "v0.62.0",
      "severity": "HIGH",
      "cves": [
       "CVE-2026-78661",
@@ -470,7 +470,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Indirect but pinned in go.mod; satisfies the strictest advisory floor (0.62.0 for html DoS/XSS; 0.60.0 covers http2 issues). go get golang.org/x/net@v0.62.0. Gin HTTP serving may exercise http2 paths; html tokenizer CVEs matter only if html subpackages are used on untrusted input."
+     "notes": "Indirect in go.mod; used by gin and other HTTP/HTML stacks. v0.62.0 satisfies html-parser CVEs; v0.60.0+ covers http2 issues—use v0.62.0 for full coverage. Relevant if the Gin server handles HTTP/2 or HTML parsing. `go get golang.org/x/net@v0.62.0` then tidy."
     },
     {
      "action": "auto_remediate",
@@ -486,7 +486,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive via direct dependency axios (^1.16.0) and dev http-proxy (^1.0.0); locked in package-lock.json. Patch 1.16.2 satisfies parent ranges—refresh lockfile with npm update follow-redirects (no package.json entry required). Runtime exposure is axios redirect behavior with custom sensitiveHeaders."
+     "notes": "Transitive via direct dependency axios (^1.16.0) and dev http-proxy (^1.0.0). Runtime axios usage matters: mis-handled sensitiveHeaders on cross-origin redirects. Lockfile-only `npm update follow-redirects` or refresh after a compatible axios release; no package.json overrides today."
     },
     {
      "action": "auto_remediate",
@@ -505,7 +505,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive only through postcss (^3.3.4); not in package.json. Stay on v3 line (3.3.18 covers all listed fixes vs jumping to 5.x). Lockfile refresh via npm update nanoid/postcss; DoS/predictable-ID issues need attacker-controlled size args to nanoid APIs—typically low risk in bundler use."
+     "notes": "Transitive only through postcss (^3.3.4). Stay on 3.x (3.3.18) to avoid a major jump to 5.x. Build-time ID generation via vue-cli/postcss; exploitability is low unless app code passes attacker-controlled sizes to nanoid APIs—still worth locking to 3.3.18 via lockfile refresh."
     },
     {
      "action": "auto_remediate",
@@ -525,7 +525,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive via @vue/cli-service and many postcss-* plugins (dev/build only); locked at 8.4.19. Parent specs (^8.2.x–^8.4.x) allow 8.5.23 within semver—npm update postcss should suffice without upgrading Vue CLI major. A separate postcss 7.0.39 copy exists under @vue/component-compiler-utils and is out of scope for this 8.4.19 finding. CVEs target untrusted CSS/source maps—mainly CI/build, not production browser bundle unless similar processing runs server-side."
+     "notes": "Transitive through @vue/cli-service and many ^8.x postcss plugins; single hoisted 8.4.19 in lockfile. 8.5.23 meets all listed fixes and stays within parent ^8 ranges. CVEs target untrusted CSS/source maps—mostly dev/build unless runtime CSS processing exists. Prefer `npm update postcss` / lockfile regen over adding overrides."
     },
     {
      "action": "auto_remediate",
@@ -541,7 +541,7 @@
      ],
      "isDirectDependency": false,
      "isMajorBump": false,
-     "notes": "Transitive via postcss (^1.0.2). 1.2.2 satisfies range; fix with lockfile refresh alongside postcss. Indexed source-map DoS is build-time unless the app parses hostile source maps at runtime."
+     "notes": "Transitive via postcss (^1.0.2). DoS via malformed indexed source maps during map parsing—build-time path. Bump with lockfile refresh (`npm update source-map-js`) or as a side effect of updating postcss; parents allow ^1.0.2 so 1.2.2 should resolve."
     }
    ]
   },
