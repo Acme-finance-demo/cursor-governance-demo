@@ -1,10 +1,10 @@
 {
  "owner": "Acme-finance-demo",
- "generatedAt": "2026-12-17T21:58:52+00:00",
- "scannedAt": "2026-12-17T21:56:31.922529866Z",
+ "generatedAt": "2026-12-18T07:57:19+00:00",
+ "scannedAt": "2026-12-18T07:46:59.686662735Z",
  "scanner": "Trivy 0.74.0",
- "runId": "50167119265",
- "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/50167119265",
+ "runId": "50250913395",
+ "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/50250913395",
  "repos": [
   {
    "slug": "Acme-finance-demo/auth-service",
@@ -58,8 +58,28 @@
    },
    "packages": 1,
    "remediationRan": true,
-   "error": "no state file (the orchestrator failed)",
-   "decisions": []
+   "error": "",
+   "decisions": [
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 4.17.20 → 4.18.1",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/partner-gateway/pull/1",
+     "package": "lodash",
+     "currentVersion": "4.17.20",
+     "recommendedVersion": "4.18.1",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2021-23337",
+      "CVE-2026-4800",
+      "CVE-2020-28500",
+      "CVE-2025-13465"
+     ],
+     "isDirectDependency": true,
+     "isMajorBump": false,
+     "notes": "Pinned directly in package.json; lockfile holds a single node_modules/lodash entry at 4.17.20. Fix by raising the dependency version and refreshing package-lock.json via npm install (this repo’s existing mechanism). 4.17.21 covers command injection and ReDoS; 4.17.23 covers prototype pollution in _.unset/_.omit; 4.18.0+ (advisory text: 4.18.1) covers template imports. No evidence of _.template, _.unset, or _.omit on untrusted input in application code—only _.add/_.uniq in tests—so the security win is mostly dependency hygiene with minimal expected code impact."
+    }
+   ]
   },
   {
    "slug": "Acme-finance-demo/payments-api",
@@ -115,8 +135,268 @@
    },
    "packages": 14,
    "remediationRan": true,
-   "error": "no state file (the orchestrator failed)",
-   "decisions": []
+   "error": "",
+   "decisions": [
+    {
+     "action": "comment_only",
+     "reason": "severity MEDIUM is outside the auto-remediate set",
+     "outcome": "",
+     "prUrl": "",
+     "package": "ch.qos.logback:logback-core",
+     "currentVersion": "1.5.18",
+     "recommendedVersion": "1.5.19",
+     "severity": "MEDIUM",
+     "cves": [
+      "CVE-2025-11226"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive via spring-boot-starter-logging (default Logback). Low blast radius patch on the 1.5.x line. Exploit needs Janino + Spring on the classpath and ability to alter config/env; still worth patching. Set logback.version in Maven properties or ext['logback.version'] in Gradle, matching existing tomcat/thymeleaf overrides."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 2.19.0 → 2.21.7",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "com.fasterxml.jackson.core:jackson-core",
+     "currentVersion": "2.19.0",
+     "recommendedVersion": "2.21.7",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-68494",
+      "CVE-2026-89407",
+      "CVE-2026-89425",
+      "CVE-2026-18401"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "BOM-managed Jackson from Boot starters; reactive/async parser and DataInput paths matter mainly if WebFlux or non-blocking parsers are used (this app is spring-boot-starter-web MVC). Highest fixes across advisories sit on 2.21.7 (alternates 2.18.11 / 2.22.3). Override jackson-bom.version (or upgrade Boot if a newer 3.5.x BOM already ships ≥2.21.7) and align all Jackson modules."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 2.19.0 → 2.21.7",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "com.fasterxml.jackson.core:jackson-databind",
+     "currentVersion": "2.19.0",
+     "recommendedVersion": "2.21.7",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-54512",
+      "CVE-2026-54513",
+      "CVE-2026-68497",
+      "CVE-2026-91776",
+      "CVE-2026-91777",
+      "CVE-2026-19032",
+      "CVE-2026-54514",
+      "CVE-2026-54515",
+      "CVE-2026-59888",
+      "CVE-2026-59889",
+      "CVE-2026-77310",
+      "CVE-2026-83557"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive via Jackson on the classpath from Boot/Web/JPA. Petclinic uses default Json binding for REST and forms; several issues need polymorphic typing, @ProjectedPayload, or binding Path/InetAddress from untrusted JSON—often not enabled here, but upgrades are still prudent. Same jackson-bom.version bump as jackson-core; keep core and databind on the same BOM."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 1.15.0 → 1.15.12",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "io.micrometer:micrometer-core",
+     "currentVersion": "1.15.0",
+     "recommendedVersion": "1.15.12",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-40983",
+      "CVE-2026-40984"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive through spring-boot-starter-actuator (runtimeOnly in Gradle). DoS via crafted HTTP/gRPC affects metrics endpoints when actuator is exposed. Fix on the 1.15.x line via micrometer.version or a Boot BOM that manages 1.15.12+."
+    },
+    {
+     "action": "comment_only",
+     "reason": "severity MEDIUM is outside the auto-remediate set",
+     "outcome": "",
+     "prUrl": "",
+     "package": "org.apache.logging.log4j:log4j-api",
+     "currentVersion": "2.24.3",
+     "recommendedVersion": "2.25.5",
+     "severity": "MEDIUM",
+     "cves": [
+      "CVE-2026-49844"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive (Log4j API bridges alongside Logback). Issue affects MapMessage JSON layouts, not typical Petclinic logging. Override log4j2.version to 2.25.5 (or 2.26.1) through the Boot BOM."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 42.7.5 → 42.7.12",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "org.postgresql:postgresql",
+     "currentVersion": "42.7.5",
+     "recommendedVersion": "42.7.12",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2025-49146",
+      "CVE-2026-42198",
+      "CVE-2026-54291"
+     ],
+     "isDirectDependency": true,
+     "isMajorBump": false,
+     "notes": "Direct runtimeOnly/runtime dependency in both build.gradle and pom.xml (version from Boot BOM). Used for optional Postgres profile; channel-binding and SCRAM fixes need 42.7.12. Set postgresql.version in parent properties or Gradle ext, or inherit from newer Boot 3.5.x BOM."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 3.5.0 → 3.5.15",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "org.springframework.boot:spring-boot",
+     "currentVersion": "3.5.0",
+     "recommendedVersion": "3.5.15",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-40973"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Not declared as a jar; version comes from Boot 3.5.0 plugin/parent and propagates to the spring-boot artifact on the classpath. CVE is local-host ApplicationTemp/session persistence—limited in typical container deploys. Bump org.springframework.boot plugin (Gradle) and spring-boot-starter-parent (Maven) to ≥3.5.15 so managed Spring stack moves together."
+    },
+    {
+     "action": "comment_only",
+     "reason": "severity MEDIUM is outside the auto-remediate set",
+     "outcome": "",
+     "prUrl": "",
+     "package": "org.springframework.boot:spring-boot-autoconfigure",
+     "currentVersion": "3.5.0",
+     "recommendedVersion": "3.5.15",
+     "severity": "MEDIUM",
+     "cves": [
+      "CVE-2026-41001"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive from all starters. Embedded Artemis path is unlikely in Petclinic. Fixed on 3.5.15 on the 3.5 line; same parent/plugin bump as spring-boot."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 3.5.0 → 3.5.15",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "org.springframework.boot:spring-boot-starter-actuator",
+     "currentVersion": "3.5.0",
+     "recommendedVersion": "3.5.15",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-22731",
+      "CVE-2026-22733"
+     ],
+     "isDirectDependency": true,
+     "isMajorBump": false,
+     "notes": "Direct dependency (runtimeOnly Gradle, compile Maven). Actuator health-group path collisions and Cloud Foundry endpoint bypass need Boot ≥3.5.12; prefer latest 3.5.15 parent/plugin so starter and transitive security modules stay aligned. Review exposure of actuator endpoints in production."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 3.5.0 → 3.5.12",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "org.springframework.data:spring-data-commons",
+     "currentVersion": "3.5.0",
+     "recommendedVersion": "3.5.12",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-41695",
+      "CVE-2026-41716",
+      "CVE-2026-41711",
+      "CVE-2026-41721"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive via spring-boot-starter-data-jpa. DoS via property paths/Sort/@ProjectedPayload affects apps accepting attacker-controlled query parameters; Petclinic uses Spring Data but exposure depends on repositories and web APIs. Pulled to 3.5.12+ by upgrading Boot BOM (3.5.12 minimum per advisories)."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 6.2.7 → 6.2.19",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "org.springframework:spring-core",
+     "currentVersion": "6.2.7",
+     "recommendedVersion": "6.2.19",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2025-41249"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "BOM-managed Framework from Boot starters. Annotation resolution bug matters if @EnableMethodSecurity is used on generic hierarchies; verify Spring Security method security usage. Upgrade Boot 3.5.x until dependency management pins spring-framework 6.2.19+ (vendor fix 6.2.11 minimum for this CVE; 6.2.19 satisfies broader Framework advisory set on the 6.2 line)."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 6.2.7 → 6.2.19",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/spring-petclinic-cursor/pull/8",
+     "package": "org.springframework:spring-expression",
+     "currentVersion": "6.2.7",
+     "recommendedVersion": "6.2.19",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-41850",
+      "CVE-2026-41851"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive; SpEL DoS if user-controlled expressions are evaluated. Standard Petclinic does not expose SpEL to users. Fix 6.2.19 via newer Boot-managed Spring Framework BOM."
+    },
+    {
+     "action": "comment_only",
+     "reason": "severity MEDIUM is outside the auto-remediate set",
+     "outcome": "",
+     "prUrl": "",
+     "package": "org.springframework:spring-web",
+     "currentVersion": "6.2.7",
+     "recommendedVersion": "7.0.9",
+     "severity": "MEDIUM",
+     "cves": [
+      "CVE-2025-41234",
+      "CVE-2026-41854",
+      "CVE-2026-59281"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": true,
+     "notes": "Transitive via spring-boot-starter-web. On the 6.2 line, solutions cite up to 6.2.19 for SSRF/RFD issues; CVE-2026-59281 lists fix only as 7.0.9. Boot 3.5.x lines Framework 6.2.x—a coordinate bump to 7.0.9 is incompatible without Spring Boot 4. Mitigations: upgrade to latest Boot 3.5.x for 6.2.19 partial fixes, and avoid vulnerable ContentDisposition/Errors rendering patterns."
+    },
+    {
+     "action": "comment_only",
+     "reason": "no safe version bump is available",
+     "outcome": "",
+     "prUrl": "",
+     "package": "org.springframework:spring-webmvc",
+     "currentVersion": "6.2.7",
+     "recommendedVersion": "7.0.9",
+     "severity": "CRITICAL",
+     "cves": [
+      "CVE-2026-47884",
+      "CVE-2026-47890",
+      "CVE-2026-41842",
+      "CVE-2026-41845",
+      "CVE-2025-41242",
+      "CVE-2026-22737",
+      "CVE-2026-22745",
+      "CVE-2026-41841",
+      "CVE-2026-41843",
+      "CVE-2026-41844",
+      "CVE-2026-41846",
+      "CVE-2026-41853"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": true,
+     "notes": "Transitive via spring-boot-starter-web. Critical XsltView RCE/SSRF needs view name wildcard mappings; Petclinic uses Thymeleaf views, which lowers practical risk but does not remove the dependency. Scanner solutions name 7.0.9 for critical items while 6.2.x fixes stop at 6.2.19 for many others—Framework 7 requires Boot 4, not a lone module pin on Boot 3.5.0. Plan Boot 3.5.x→latest patch for 6.2.19 backports plus architecture review; full critical clearance per advisory text may need Boot 4."
+    }
+   ]
   },
   {
    "slug": "Acme-finance-demo/web-app-sample",
@@ -135,8 +415,153 @@
    },
    "packages": 8,
    "remediationRan": true,
-   "error": "no state file (the orchestrator failed)",
-   "decisions": []
+   "error": "",
+   "decisions": [
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump v1.18.7 → v1.20.2",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/web-app-sample/pull/61",
+     "package": "github.com/klauspost/compress",
+     "currentVersion": "v1.18.7",
+     "recommendedVersion": "v1.20.2",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-116591"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Indirect in go.mod (// indirect); required by go.mongodb.org/mongo-driver for zstd wire compression. Root module already selects v1.18.7 over mongo-driver’s older minimum via MVS—run go get github.com/klauspost/compress@v1.20.2 and go mod tidy. Low blast radius; panic risk only if decoding attacker-controlled zstd frames."
+    },
+    {
+     "action": "comment_only",
+     "reason": "severity MEDIUM is outside the auto-remediate set",
+     "outcome": "",
+     "prUrl": "",
+     "package": "go.mongodb.org/mongo-driver",
+     "currentVersion": "v1.11.6",
+     "recommendedVersion": "v1.17.7",
+     "severity": "MEDIUM",
+     "cves": [
+      "CVE-2026-2303"
+     ],
+     "isDirectDependency": true,
+     "isMajorBump": false,
+     "notes": "Direct require in go.mod. Bump with go get go.mongodb.org/mongo-driver@v1.17.7. CVE is in GSSAPI/Kerberos CGO bindings—irrelevant unless Linux/macOS builds enable CGO and GSSAPI auth; still upgrade for supply-chain hygiene. Larger minor-line jump (1.11→1.17) than other Go items—exercise MongoDB integration tests after upgrade."
+    },
+    {
+     "action": "comment_only",
+     "reason": "severity MEDIUM is outside the auto-remediate set",
+     "outcome": "",
+     "prUrl": "",
+     "package": "golang.org/x/crypto",
+     "currentVersion": "v0.55.0",
+     "recommendedVersion": "v0.56.0",
+     "severity": "MEDIUM",
+     "cves": [
+      "CVE-2026-56855",
+      "CVE-2026-78662"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Indirect in go.mod; MVS-selected above github.com/go-playground/validator/v10 and gin-contrib/cors minimums. Application .go files do not import it directly—used by validator SSH/crypto paths and as a dependency of x/net. go get golang.org/x/crypto@v0.56.0 (may pull coordinated x/sys/x/text). SSH DoS CVEs matter only if the app terminates SSH connections."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump v0.57.0 → v0.64.0",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/web-app-sample/pull/58",
+     "package": "golang.org/x/net",
+     "currentVersion": "v0.57.0",
+     "recommendedVersion": "v0.64.0",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-78661",
+      "CVE-2026-78669",
+      "CVE-2026-97044",
+      "CVE-2026-97047",
+      "CVE-2026-78659",
+      "CVE-2026-78660",
+      "CVE-2026-78663",
+      "CVE-2026-97032",
+      "CVE-2026-97045"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Indirect in go.mod; satisfies gin-gonic/gin, gin-contrib/cors, mimetype, and validator HTTP/html transitive needs. Highest fix among findings is v0.64.0 (covers html, http2, and idna issues). go get golang.org/x/net@v0.64.0—relevant to Gin’s HTTP/2 and HTML parsing surfaces on untrusted input."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 1.16.1 → 1.16.2",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/web-app-sample/pull/58",
+     "package": "follow-redirects",
+     "currentVersion": "1.16.1",
+     "recommendedVersion": "1.16.2",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-116689"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive only (not in package.json): lockfile resolves 1.16.1 for axios@1.20.0 (^1.16.0, direct runtime dep) and http-proxy-middleware (dev server, ^1.0.0). npm update follow-redirects or lockfile refresh satisfies ^1.16.0 without changing axios major. Runtime risk if custom Authorization headers are passed via sensitiveHeaders across cross-origin redirects."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 3.3.4 → 3.3.18",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/web-app-sample/pull/58",
+     "package": "nanoid",
+     "currentVersion": "3.3.4",
+     "recommendedVersion": "3.3.18",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-67213",
+      "CVE-2026-67214",
+      "CVE-2026-73086",
+      "CVE-2024-55565"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Bundled transitive of postcss@8.4.19 (postcss requires ^3.3.4). Stay on 3.x line (3.3.18 satisfies all listed 3.x fix floors; 5.x would be a separate major). npm update nanoid or upgrading postcss in the lockfile should resolve—build-time only unless app calls nanoid directly (it does not)."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 8.4.19 → 8.5.23",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/web-app-sample/pull/58",
+     "package": "postcss",
+     "currentVersion": "8.4.19",
+     "recommendedVersion": "8.5.23",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-45623",
+      "CVE-2026-73646",
+      "CVE-2023-44270",
+      "CVE-2026-41305",
+      "CVE-2026-69153"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive dev dependency via @vue/cli-service, css-loader, cssnano, and related webpack plugins (ranges ^8.1–^8.4 allow 8.5.x). Not a runtime browser bundle dep. Lockfile refresh/npm update postcss to ≥8.5.23 fixes all listed CVEs; dev-chain only—CVEs target untrusted CSS/source maps in build pipelines, not production Vue SFC serving unless you process untrusted CSS at build time."
+    },
+    {
+     "action": "auto_remediate",
+     "reason": "HIGH patch/minor bump 1.0.2 → 1.2.2",
+     "outcome": "already_open",
+     "prUrl": "https://github.com/Acme-finance-demo/web-app-sample/pull/58",
+     "package": "source-map-js",
+     "currentVersion": "1.0.2",
+     "recommendedVersion": "1.2.2",
+     "severity": "HIGH",
+     "cves": [
+      "CVE-2026-93749"
+     ],
+     "isDirectDependency": false,
+     "isMajorBump": false,
+     "notes": "Transitive dependency of postcss (^1.0.2 in lockfile). npm update source-map-js or postcss bump to refresh lockfile; dev/build-time DoS via malformed indexed source maps."
+    }
+   ]
   },
   {
    "slug": "Acme-finance-demo/web-checkout",
