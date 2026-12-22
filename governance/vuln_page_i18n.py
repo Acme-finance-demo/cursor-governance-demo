@@ -22,13 +22,6 @@ STRINGS = {
         "built_label": "Page built",
         "workflow_run": "workflow run",
         "theme_btn": "Switch theme",
-        "snapshot_note_lead": "This page is a snapshot, not a live dashboard.",
-        "snapshot_note_body": (
-            "The numbers below are the state of the fleet at the scan time above and do not "
-            "change until the page is rebuilt. Findings come from {scanner_name} running against "
-            "each repository&rsquo;s default branch (except where a branch is pinned), and the "
-            "remediation columns come from the policy the control plane applied in the same run."
-        ),
         "hero_label": "Open findings across the organization",
         "hero_sub": (
             "{unique_cves} distinct advisories &middot; {affected_packages} affected packages"
@@ -192,13 +185,6 @@ STRINGS = {
         "built_label": "ページ生成日時",
         "workflow_run": "ワークフロー実行",
         "theme_btn": "テーマ切替",
-        "snapshot_note_lead": "このページは断面であり、ライブのダッシュボードではありません。",
-        "snapshot_note_body": (
-            "以下の数値は上のスキャン時点のフリート状態であり、ページを再生成するまで変わりません。"
-            "検出は各リポジトリのデフォルトブランチ（ピン留めがある場合を除く）に対する "
-            "{scanner_name} の結果で、修正列は同じ実行でコントロールプレーンが適用したポリシーに"
-            "基づきます。"
-        ),
         "hero_label": "組織全体の未対応の検出",
         "hero_sub": (
             "アドバイザリ {unique_cves} 件 &middot; 影響パッケージ {affected_packages} 件"

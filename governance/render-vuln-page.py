@@ -135,13 +135,6 @@ button.ghost:hover { color: var(--text-primary); border-color: var(--baseline); 
   font-weight: 500; pointer-events: none;
 }
 
-.snapshot-note {
-  margin: 20px 0 0; padding: 12px 16px; border: 1px solid var(--border);
-  border-radius: 10px; background: var(--surface-1); box-shadow: var(--shadow);
-  color: var(--text-secondary); font-size: 13.5px;
-}
-.snapshot-note b { color: var(--text-primary); font-weight: 600; }
-
 /* ---------- hero + tiles ---------- */
 .hero-row { display: grid; grid-template-columns: minmax(230px, 0.9fr) 2fr;
   gap: 16px; margin-top: 24px; align-items: stretch; }
@@ -368,11 +361,6 @@ footer a { color: var(--text-secondary); }
     </div>
   </div>
 </header>
-
-<p class="snapshot-note">
-  <b>$snapshot_note_lead</b>
-  $snapshot_note_body
-</p>
 
 <div class="hero-row">
   <div class="card hero">
@@ -1241,8 +1229,6 @@ def render(snapshot, lang="en"):
         workflow_run=s["workflow_run"],
         run_url=html.escape(snapshot["runUrl"] or runs_url, quote=True),
         theme_btn=s["theme_btn"],
-        snapshot_note_lead=s["snapshot_note_lead"],
-        snapshot_note_body=nest("snapshot_note_body"),
         hero_label=s["hero_label"],
         total_findings=f"{total:,}",
         hero_sub=nest("hero_sub"),
