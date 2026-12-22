@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fleet vulnerability report</title>
 <meta name="description" content="83 open dependency vulnerabilities across 8 repositories owned by Acme-finance-demo, as of 2026-12-22 00:19 UTC.">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="ja" href="index.ja.html">
 <style>
 :root {
   color-scheme: light;
@@ -89,6 +91,19 @@ button.ghost {
   border-radius: 8px; padding: 5px 10px; cursor: pointer;
 }
 button.ghost:hover { color: var(--text-primary); border-color: var(--baseline); }
+
+.chrome-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
+  margin-top: 8px; align-items: center; }
+.lang-switch a {
+  font-size: 13px; color: var(--text-secondary);
+  background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 5px 10px; text-decoration: none;
+}
+.lang-switch a:hover { color: var(--text-primary); border-color: var(--baseline); }
+.lang-switch a[aria-current="page"] {
+  color: var(--text-primary); border-color: var(--baseline); background: var(--grid);
+  font-weight: 500; pointer-events: none;
+}
 
 .snapshot-note {
   margin: 20px 0 0; padding: 12px 16px; border: 1px solid var(--border);
@@ -314,16 +329,19 @@ footer a { color: var(--text-secondary); }
       Page built <strong>2026-12-22 00:25 UTC</strong><br>
       Trivy 0.74.0 &middot; <a href="https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/50933688062">workflow run</a>
     </div>
-    <div class="theme-toggle"><button class="ghost" id="theme-btn" type="button">Switch theme</button></div>
+    <div class="chrome-actions">
+      <nav class="lang-switch" aria-label="Language">
+        <a href="index.html" hreflang="en" lang="en" aria-current="page">English</a>
+        <a href="index.ja.html" hreflang="ja" lang="ja">日本語</a>
+      </nav>
+      <div class="theme-toggle"><button class="ghost" id="theme-btn" type="button">Switch theme</button></div>
+    </div>
   </div>
 </header>
 
 <p class="snapshot-note">
   <b>This page is a snapshot, not a live dashboard.</b>
-  The numbers below are the state of the fleet at the scan time above and do not
-  change until the page is rebuilt. Findings come from Trivy 0.74.0 running against
-  each repository&rsquo;s default branch (except where a branch is pinned), and the
-  remediation columns come from the policy the control plane applied in the same run.
+  The numbers below are the state of the fleet at the scan time above and do not change until the page is rebuilt. Findings come from Trivy 0.74.0 running against each repository&rsquo;s default branch (except where a branch is pinned), and the remediation columns come from the policy the control plane applied in the same run.
 </p>
 
 <div class="hero-row">
@@ -392,8 +410,7 @@ footer a { color: var(--text-secondary); }
 
 <section>
   <h2>Where the findings are</h2>
-  <p class="sub-head">Findings per repository, split by severity. Sorted by count; the
-    value at each bar&rsquo;s end is the repository total.</p>
+  <p class="sub-head">Findings per repository, split by severity. Sorted by count; the value at each bar&rsquo;s end is the repository total.</p>
   <div class="charts">
     <div class="card">
       <ul class="legend" id="sev-legend"><li><svg class="sev-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="var(--sev-critical)"><rect x="1.4" y="1.4" width="13.2" height="13.2" rx="2.4"/></svg>CRITICAL</li><li><svg class="sev-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="var(--sev-high)"><polygon points="8,1 15.4,14.4 0.6,14.4"/></svg>HIGH</li><li><svg class="sev-icon" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="var(--sev-medium)"><circle cx="8" cy="8" r="6.6"/></svg>MEDIUM</li></ul>
@@ -410,9 +427,7 @@ footer a { color: var(--text-secondary); }
 
 <section>
   <h2>What the policy did about them</h2>
-  <p class="sub-head">These four numbers describe the scan above and are not affected by the filters.
-    What counts as auto-remediated is decided in
-    <a href="https://github.com/Acme-finance-demo/cursor-governance-demo/blob/main/cursor-sdk/src/policy.ts"><code>cursor-sdk/src/policy.ts</code></a>.</p>
+  <p class="sub-head">These four numbers describe the scan above and are not affected by the filters. What counts as auto-remediated is decided in <a href="https://github.com/Acme-finance-demo/cursor-governance-demo/blob/main/cursor-sdk/src/policy.ts"><code>cursor-sdk/src/policy.ts</code></a>.</p>
   <ul class="policy-params">
     <li><code>AUTO_REMEDIATE_SEVERITIES</code> — the severities allowed to open a fix pull request. Currently <code>CRITICAL</code>, <code>HIGH</code>. Add another severity, such as <code>"MEDIUM"</code>, to that set to auto-upgrade it too. A severity left out of the set is reported and never auto-upgraded. This is the value you edit.</li>
     <li>Recommended version — a severity in the set is still refused when the advisory has no fixed version, or the fix is not a version bump. There is no switch for this; it is fixed in <code>decide</code>.</li>
@@ -452,9 +467,7 @@ footer a { color: var(--text-secondary); }
 
 <section id="findings">
   <h2>Every finding</h2>
-  <p class="sub-head">The full list behind the charts &mdash; the table view, so no value
-    is reachable only by hovering. CRITICAL, HIGH and MEDIUM in the tiles above open
-    this list filtered to that severity. Click a column heading to sort.</p>
+  <p class="sub-head">The full list behind the charts &mdash; the table view, so no value is reachable only by hovering. CRITICAL, HIGH and MEDIUM in the tiles above open this list filtered to that severity. Click a column heading to sort.</p>
   <div class="table-wrap">
     <table id="findings-table">
       <thead><tr>
@@ -471,22 +484,16 @@ footer a { color: var(--text-secondary); }
   </div>
   <div class="table-foot">
     <span id="table-count"></span>
-    <span>Severity and CVSS are Trivy 0.74.0&rsquo;s, from the advisory source it picked
-      per package. Identifiers are CVE where one exists, otherwise the GitHub advisory (GHSA).</span>
+    <span>Severity and CVSS are Trivy 0.74.0&rsquo;s, from the advisory source it picked per package. Identifiers are CVE where one exists, otherwise the GitHub advisory (GHSA).</span>
   </div>
 </section>
 
 <footer>
   <p>
-    Generated by <code>governance/render-vuln-page.py</code> in the vulnerability
-    governance control plane. Rebuild it by re-running the generator against a newer
-    <a href="https://github.com/Acme-finance-demo/cursor-governance-demo/actions/workflows/fleet-governance.yml">fleet governance run</a>; nothing on this page updates on its own.
+    Generated by <code>governance/render-vuln-page.py</code> in the vulnerability governance control plane. Rebuild it by re-running the generator against a newer <a href="https://github.com/Acme-finance-demo/cursor-governance-demo/actions/workflows/fleet-governance.yml">fleet governance run</a>; nothing on this page updates on its own.
   </p>
   <p>
-    Trivy 0.74.0 scans for known vulnerabilities in resolved dependencies at
-    CRITICAL, HIGH and MEDIUM severity. Counts are per finding, so one package with
-    four advisories counts four times &mdash; the affected-package figure is the
-    distinct count.
+    Trivy 0.74.0 scans for known vulnerabilities in resolved dependencies at CRITICAL, HIGH and MEDIUM severity. Counts are per finding, so one package with four advisories counts four times &mdash; the affected-package figure is the distinct count.
   </p>
 </footer>
 
@@ -496,6 +503,7 @@ footer a { color: var(--text-secondary); }
 <script>
 'use strict';
 
+const I18N = {"locale": "en-US", "no_findings": "no findings", "none_matching": "none matching", "bar_aria": "{repo}: {count} {sev} of {total}", "repo_note": "{shown} findings shown. {name} alone holds {pct}% of them.", "no_match_filters": "No findings match the current filters.", "no_packages": "No packages match the current filters.", "pkg_note_top": "Top {limit} of {total} affected packages. Advisories per package, not per repository.", "pkg_note_all": "{total} affected packages. Advisories per package, not per repository.", "no_fix_yet": "no fix yet", "table_truncated": "Showing the first {limit} of {total} matching findings. Narrow the filters to see the rest.", "table_listed": "{total} findings listed.", "filter_count": "{shown} of {total} findings"};
 const SNAPSHOT = JSON.parse(document.getElementById('snapshot-data').textContent);
 const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM'];
 const SEV_VAR = { CRITICAL: 'var(--sev-critical)', HIGH: 'var(--sev-high)', MEDIUM: 'var(--sev-medium)' };
@@ -515,7 +523,11 @@ function sevIcon(sev, size) {
 }
 
 const REPOS = new Map(SNAPSHOT.repos.map(r => [r.slug, r]));
-const fmt = n => n.toLocaleString('en-US');
+function fill(template, values) {
+  return template.replace(/[{]([A-Za-z0-9_]+)[}]/g, (_, key) => String(values[key]));
+}
+
+const fmt = n => n.toLocaleString(I18N.locale);
 
 /* ---------------- filter state ---------------- */
 
@@ -665,13 +677,13 @@ function renderRepoBars(rows) {
       clean.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" ' +
         'fill="none" stroke="var(--good)" stroke-width="2.2" stroke-linecap="round" ' +
         'stroke-linejoin="round"><path d="M2.5 8.6 6.3 12.4 13.5 4.2"/></svg>';
-      clean.append(document.createTextNode('no findings'));
+      clean.append(document.createTextNode(I18N.no_findings));
       lane.appendChild(clean);
     } else if (counts.total === 0) {
       const none = document.createElement('span');
       none.className = 'bar-value';
       none.style.color = 'var(--text-muted)';
-      none.textContent = 'none matching';
+      none.textContent = I18N.none_matching;
       lane.appendChild(none);
     } else {
       const track = document.createElement('div');
@@ -686,8 +698,9 @@ function renderRepoBars(rows) {
         seg.dataset.sev = sev;
         seg.style.flex = String(counts[sev]);
         seg.style.background = SEV_VAR[sev];
-        seg.setAttribute('aria-label',
-          repo.name + ': ' + counts[sev] + ' ' + sev + ' of ' + counts.total);
+        seg.setAttribute('aria-label', fill(I18N.bar_aria, {
+          repo: repo.name, count: counts[sev], sev: sev, total: counts.total
+        }));
         const describe = () => showTip(seg, repo.name,
           SEVERITIES.filter(s => counts[s]).map(s => ({
             color: SEV_VAR[s], value: fmt(counts[s]), label: s
@@ -711,9 +724,12 @@ function renderRepoBars(rows) {
   const shown = entries.reduce((sum, [, c]) => sum + c.total, 0);
   const top = entries[0];
   repoNote.textContent = top && shown > 0
-    ? fmt(shown) + ' findings shown. ' + REPOS.get(top[0]).name + ' alone holds ' +
-      Math.round(top[1].total / shown * 100) + '% of them.'
-    : 'No findings match the current filters.';
+    ? fill(I18N.repo_note, {
+        shown: fmt(shown),
+        name: REPOS.get(top[0]).name,
+        pct: Math.round(top[1].total / shown * 100)
+      })
+    : I18N.no_match_filters;
 }
 
 /* ---------------- chart: most affected packages ---------------- */
@@ -751,10 +767,10 @@ function renderPackageBars(rows) {
 
     const track = document.createElement('div');
     track.className = 'pkg-track';
-    const fill = document.createElement('div');
-    fill.className = 'pkg-fill';
-    fill.style.width = (n / max * 100).toFixed(2) + '%';
-    track.appendChild(fill);
+    const fillBar = document.createElement('div');
+    fillBar.className = 'pkg-fill';
+    fillBar.style.width = (n / max * 100).toFixed(2) + '%';
+    track.appendChild(fillBar);
 
     row.append(head, track);
     pkgBars.appendChild(row);
@@ -764,15 +780,14 @@ function renderPackageBars(rows) {
     const empty = document.createElement('p');
     empty.className = 'axis-note';
     empty.style.borderTop = '0';
-    empty.textContent = 'No packages match the current filters.';
+    empty.textContent = I18N.no_packages;
     pkgBars.appendChild(empty);
     pkgNote.textContent = '';
     return;
   }
   pkgNote.textContent = ranked.length > PKG_LIMIT
-    ? 'Top ' + PKG_LIMIT + ' of ' + fmt(ranked.length) +
-      ' affected packages. Advisories per package, not per repository.'
-    : fmt(ranked.length) + ' affected packages. Advisories per package, not per repository.';
+    ? fill(I18N.pkg_note_top, { limit: PKG_LIMIT, total: fmt(ranked.length) })
+    : fill(I18N.pkg_note_all, { total: fmt(ranked.length) });
 }
 
 /* ---------------- table ---------------- */
@@ -810,7 +825,7 @@ function renderTable(rows) {
     const td = document.createElement('td');
     td.colSpan = 7;
     td.className = 'empty';
-    td.textContent = 'No findings match the current filters.';
+    td.textContent = I18N.no_match_filters;
     tr.appendChild(td);
     body.appendChild(tr);
     tableCount.textContent = '';
@@ -861,7 +876,7 @@ function renderTable(rows) {
       fix.append(document.createTextNode(f.installed + ' \u2192 '));
       const none = document.createElement('span');
       none.className = 'pill';
-      none.textContent = 'no fix yet';
+      none.textContent = I18N.no_fix_yet;
       fix.appendChild(none);
     }
 
@@ -889,9 +904,8 @@ function renderTable(rows) {
   body.appendChild(frag);
 
   tableCount.textContent = sorted.length > ROW_LIMIT
-    ? 'Showing the first ' + fmt(ROW_LIMIT) + ' of ' + fmt(sorted.length) +
-      ' matching findings. Narrow the filters to see the rest.'
-    : fmt(sorted.length) + ' findings listed.';
+    ? fill(I18N.table_truncated, { limit: fmt(ROW_LIMIT), total: fmt(sorted.length) })
+    : fill(I18N.table_listed, { total: fmt(sorted.length) });
 }
 
 /* ---------------- wiring ---------------- */
@@ -900,8 +914,10 @@ const filterCount = document.getElementById('filter-count');
 
 function render() {
   const rows = SNAPSHOT.findings.filter(matches);
-  filterCount.textContent = fmt(rows.length) + ' of ' +
-    fmt(SNAPSHOT.findings.length) + ' findings';
+  filterCount.textContent = fill(I18N.filter_count, {
+    shown: fmt(rows.length),
+    total: fmt(SNAPSHOT.findings.length)
+  });
   renderRepoBars(rows);
   renderPackageBars(rows);
   renderTable(rows);
@@ -1003,7 +1019,6 @@ render();
 if (openedAt) {
   syncSeverityChips();
   document.getElementById('findings').scrollIntoView({ behavior: 'auto', block: 'start' });
-}
-</script>
+}</script>
 </body>
 </html>

@@ -5,11 +5,16 @@
   snapshot.json   collect-snapshot.py の出力
 
 出力:
-  <out>/index.html   外部依存ゼロ。データは JSON として埋め込む。
+  <out>/index.html      English (--lang en)
+  <out>/index.ja.html   Japanese (--lang ja)
+  Both when --lang all (default).
 
 このページは断面であって監視画面ではない。生成時点の検出結果をそのまま焼き込み、
-いつ検査した結果なのかをページ上に必ず出す。
+いつ検査した結果なのかをページ上に必ず出す。UI 文言だけが言語別で、データは同一の
+snapshot.json を埋め込む。
 """
+
+from __future__ import annotations
 
 import argparse
 import html
@@ -17,16 +22,21 @@ import json
 import pathlib
 import re
 from datetime import datetime, timezone
+from string import Template
+
+from vuln_page_i18n import LANGS, STRINGS
 
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM")
 
 TEMPLATE = """<!DOCTYPE html>
-<html lang="en">
+<html lang="$html_lang">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$title</title>
 <meta name="description" content="$description">
+<link rel="alternate" hreflang="$html_lang" href="$self_href">
+<link rel="alternate" hreflang="$other_html_lang" href="$other_lang_href">
 <style>
 :root {
   color-scheme: light;
@@ -111,6 +121,19 @@ button.ghost {
   border-radius: 8px; padding: 5px 10px; cursor: pointer;
 }
 button.ghost:hover { color: var(--text-primary); border-color: var(--baseline); }
+
+.chrome-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
+  margin-top: 8px; align-items: center; }
+.lang-switch a {
+  font-size: 13px; color: var(--text-secondary);
+  background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 5px 10px; text-decoration: none;
+}
+.lang-switch a:hover { color: var(--text-primary); border-color: var(--baseline); }
+.lang-switch a[aria-current="page"] {
+  color: var(--text-primary); border-color: var(--baseline); background: var(--grid);
+  font-weight: 500; pointer-events: none;
+}
 
 .snapshot-note {
   margin: 20px 0 0; padding: 12px 16px; border: 1px solid var(--border);
@@ -328,78 +351,80 @@ footer a { color: var(--text-secondary); }
 <header class="masthead">
   <div>
     <h1>$title</h1>
-    <p class="org">Every repository owned by <b>$owner</b>, scanned in one pass.</p>
+    <p class="org">$org_before<b>$owner</b>$org_after</p>
   </div>
   <div>
     <div class="provenance">
-      Scanned <strong>$scanned_human</strong><br>
-      Page built <strong>$generated_human</strong><br>
-      $scanner_name &middot; <a href="$run_url">workflow run</a>
+      $scanned_label <strong>$scanned_human</strong><br>
+      $built_label <strong>$generated_human</strong><br>
+      $scanner_name &middot; <a href="$run_url">$workflow_run</a>
     </div>
-    <div class="theme-toggle"><button class="ghost" id="theme-btn" type="button">Switch theme</button></div>
+    <div class="chrome-actions">
+      <nav class="lang-switch" aria-label="$lang_nav_label">
+        <a href="$self_href" hreflang="$html_lang" lang="$html_lang" aria-current="page">$self_lang_label</a>
+        <a href="$other_lang_href" hreflang="$other_html_lang" lang="$other_html_lang">$other_lang_label</a>
+      </nav>
+      <div class="theme-toggle"><button class="ghost" id="theme-btn" type="button">$theme_btn</button></div>
+    </div>
   </div>
 </header>
 
 <p class="snapshot-note">
-  <b>This page is a snapshot, not a live dashboard.</b>
-  The numbers below are the state of the fleet at the scan time above and do not
-  change until the page is rebuilt. Findings come from $scanner_name running against
-  each repository&rsquo;s default branch (except where a branch is pinned), and the
-  remediation columns come from the policy the control plane applied in the same run.
+  <b>$snapshot_note_lead</b>
+  $snapshot_note_body
 </p>
 
 <div class="hero-row">
   <div class="card hero">
-    <span class="label">Open findings across the organization</span>
+    <span class="label">$hero_label</span>
     <span class="figure" id="hero-figure">$total_findings</span>
-    <span class="sub">$unique_cves distinct advisories &middot; $affected_packages affected packages</span>
+    <span class="sub">$hero_sub</span>
   </div>
   <div class="tiles">
 $severity_tiles
     <div class="card tile">
-      <span class="label">Repositories in scope</span>
+      <span class="label">$repos_label</span>
       <span class="value">$repo_count</span>
-      <span class="sub">$clean_repos with no findings</span>
+      <span class="sub">$repos_sub</span>
     </div>
     <div class="card tile">
-      <span class="label">Fix pull requests open now</span>
+      <span class="label">$prs_label</span>
       <span class="value">$agent_prs</span>
-      <span class="sub">opened by the remediation agent</span>
+      <span class="sub">$prs_sub</span>
     </div>
     <div class="card tile">
-      <span class="label">Findings with a fix available</span>
+      <span class="label">$fixable_label</span>
       <span class="value">$fixable_pct%</span>
-      <span class="sub">$fixable of $total_findings resolve by a version bump</span>
+      <span class="sub">$fixable_sub</span>
     </div>
   </div>
 </div>
 
-<div class="filters" role="group" aria-label="Filter every chart and table below">
+<div class="filters" role="group" aria-label="$filters_aria">
   <div class="group">
-    <span class="glabel">Severity</span>
+    <span class="glabel">$severity_label</span>
 $severity_chips
   </div>
   <div class="group">
-    <span class="glabel"><label for="f-repo">Repository</label></span>
-    <select id="f-repo"><option value="">All repositories</option>$repo_options</select>
+    <span class="glabel"><label for="f-repo">$repo_label</label></span>
+    <select id="f-repo"><option value="">$all_repos</option>$repo_options</select>
   </div>
   <div class="group">
-    <span class="glabel"><label for="f-eco">Ecosystem</label></span>
-    <select id="f-eco"><option value="">All ecosystems</option>$eco_options</select>
+    <span class="glabel"><label for="f-eco">$eco_label</label></span>
+    <select id="f-eco"><option value="">$all_ecosystems</option>$eco_options</select>
   </div>
   <div class="group">
-    <label class="glabel" for="f-q">Search</label>
-    <input id="f-q" type="search" placeholder="Advisory or package" autocomplete="off">
+    <label class="glabel" for="f-q">$search_label</label>
+    <input id="f-q" type="search" placeholder="$search_placeholder" autocomplete="off">
   </div>
   <div class="spacer"></div>
   <span class="count" id="filter-count"></span>
-  <button class="ghost" id="reset-btn" type="button">Reset</button>
+  <button class="ghost" id="reset-btn" type="button">$reset</button>
 </div>
 
 <section>
-  <h2>Where the findings are</h2>
-  <p class="sub-head">Findings per repository, split by severity. Sorted by count; the
-    value at each bar&rsquo;s end is the repository total.</p>
+  <h2>$where_h2</h2>
+  <p class="sub-head">$where_sub</p>
   <div class="charts">
     <div class="card">
       <ul class="legend" id="sev-legend">$severity_legend</ul>
@@ -407,7 +432,7 @@ $severity_chips
       <p class="axis-note" id="repo-axis-note"></p>
     </div>
     <div class="card">
-      <h2 style="font-size:14px;margin-bottom:10px">Most affected packages</h2>
+      <h2 style="font-size:14px;margin-bottom:10px">$packages_h2</h2>
       <div class="bars" id="pkg-bars" style="gap:11px"></div>
       <p class="axis-note" id="pkg-axis-note"></p>
     </div>
@@ -415,81 +440,71 @@ $severity_chips
 </section>
 
 <section>
-  <h2>What the policy did about them</h2>
-  <p class="sub-head">These four numbers describe the scan above and are not affected by the filters.
-    What counts as auto-remediated is decided in
-    <a href="$policy_url"><code>cursor-sdk/src/policy.ts</code></a>.</p>
+  <h2>$policy_h2</h2>
+  <p class="sub-head">$policy_sub</p>
   <ul class="policy-params">
 $policy_bullets
   </ul>
   <p class="sub-head">$coverage_note</p>
   <div class="gov">
     <div class="card tile">
-      <span class="label">Auto-remediated</span>
+      <span class="label">$auto_label</span>
       <span class="value">$auto_remediated</span>
-      <span class="sub">package groups the policy allowed</span>
+      <span class="sub">$auto_sub</span>
     </div>
     <div class="card tile">
-      <span class="label">Left for a human</span>
+      <span class="label">$deferred_label</span>
       <span class="value">$deferred</span>
-      <span class="sub">outside the auto-remediate set</span>
+      <span class="sub">$deferred_sub</span>
     </div>
     <div class="card tile">
-      <span class="label">Already had a request open</span>
+      <span class="label">$already_label</span>
       <span class="value">$already_open</span>
-      <span class="sub">no agent was started for these</span>
+      <span class="sub">$already_sub</span>
     </div>
     <div class="card tile">
-      <span class="label">Repositories with a CRITICAL</span>
+      <span class="label">$critical_repos_label</span>
       <span class="value">$critical_repos</span>
-      <span class="sub">of $repo_count in scope</span>
+      <span class="sub">$critical_repos_sub</span>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Fix pull requests open right now</h2>
+  <h2>$prs_section_h2</h2>
   <p class="sub-head">$pr_subhead</p>
   <div class="card"><ul class="pr-list">$pr_items</ul></div>
 </section>
 
 <section id="findings">
-  <h2>Every finding</h2>
-  <p class="sub-head">The full list behind the charts &mdash; the table view, so no value
-    is reachable only by hovering. CRITICAL, HIGH and MEDIUM in the tiles above open
-    this list filtered to that severity. Click a column heading to sort.</p>
+  <h2>$findings_h2</h2>
+  <p class="sub-head">$findings_sub</p>
   <div class="table-wrap">
     <table id="findings-table">
       <thead><tr>
-        <th data-sort="severity" scope="col">Severity<span class="arrow"></span></th>
-        <th data-sort="cve" scope="col">Advisory<span class="arrow"></span></th>
-        <th data-sort="cvss" scope="col">CVSS<span class="arrow"></span></th>
-        <th data-sort="package" scope="col">Package<span class="arrow"></span></th>
-        <th data-sort="fixed" scope="col">Fix<span class="arrow"></span></th>
-        <th data-sort="repo" scope="col">Repository<span class="arrow"></span></th>
-        <th data-sort="target" scope="col">Manifest<span class="arrow"></span></th>
+        <th data-sort="severity" scope="col">$th_severity<span class="arrow"></span></th>
+        <th data-sort="cve" scope="col">$th_advisory<span class="arrow"></span></th>
+        <th data-sort="cvss" scope="col">$th_cvss<span class="arrow"></span></th>
+        <th data-sort="package" scope="col">$th_package<span class="arrow"></span></th>
+        <th data-sort="fixed" scope="col">$th_fix<span class="arrow"></span></th>
+        <th data-sort="repo" scope="col">$th_repo<span class="arrow"></span></th>
+        <th data-sort="target" scope="col">$th_manifest<span class="arrow"></span></th>
       </tr></thead>
       <tbody id="findings-body"></tbody>
     </table>
   </div>
   <div class="table-foot">
     <span id="table-count"></span>
-    <span>Severity and CVSS are $scanner_name&rsquo;s, from the advisory source it picked
-      per package. Identifiers are CVE where one exists, otherwise the GitHub advisory (GHSA).</span>
+    <span>$table_foot</span>
   </div>
 </section>
 
 <footer>
   <p>
-    Generated by <code>governance/render-vuln-page.py</code> in the vulnerability
-    governance control plane. Rebuild it by re-running the generator against a newer
-    <a href="$runs_url">fleet governance run</a>; nothing on this page updates on its own.
+    $footer_1
   </p>
   <p>
-    $scanner_name scans for known vulnerabilities in resolved dependencies at
-    CRITICAL, HIGH and MEDIUM severity. Counts are per finding, so one package with
-    four advisories counts four times &mdash; the affected-package figure is the
-    distinct count.
+    $footer_2
   </p>
 </footer>
 
@@ -504,6 +519,7 @@ $policy_bullets
 SCRIPT = """
 'use strict';
 
+const I18N = __I18N_JSON__;
 const SNAPSHOT = JSON.parse(document.getElementById('snapshot-data').textContent);
 const SEVERITIES = ['CRITICAL', 'HIGH', 'MEDIUM'];
 const SEV_VAR = { CRITICAL: 'var(--sev-critical)', HIGH: 'var(--sev-high)', MEDIUM: 'var(--sev-medium)' };
@@ -523,7 +539,11 @@ function sevIcon(sev, size) {
 }
 
 const REPOS = new Map(SNAPSHOT.repos.map(r => [r.slug, r]));
-const fmt = n => n.toLocaleString('en-US');
+function fill(template, values) {
+  return template.replace(/[{]([A-Za-z0-9_]+)[}]/g, (_, key) => String(values[key]));
+}
+
+const fmt = n => n.toLocaleString(I18N.locale);
 
 /* ---------------- filter state ---------------- */
 
@@ -673,13 +693,13 @@ function renderRepoBars(rows) {
       clean.innerHTML = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" ' +
         'fill="none" stroke="var(--good)" stroke-width="2.2" stroke-linecap="round" ' +
         'stroke-linejoin="round"><path d="M2.5 8.6 6.3 12.4 13.5 4.2"/></svg>';
-      clean.append(document.createTextNode('no findings'));
+      clean.append(document.createTextNode(I18N.no_findings));
       lane.appendChild(clean);
     } else if (counts.total === 0) {
       const none = document.createElement('span');
       none.className = 'bar-value';
       none.style.color = 'var(--text-muted)';
-      none.textContent = 'none matching';
+      none.textContent = I18N.none_matching;
       lane.appendChild(none);
     } else {
       const track = document.createElement('div');
@@ -694,8 +714,9 @@ function renderRepoBars(rows) {
         seg.dataset.sev = sev;
         seg.style.flex = String(counts[sev]);
         seg.style.background = SEV_VAR[sev];
-        seg.setAttribute('aria-label',
-          repo.name + ': ' + counts[sev] + ' ' + sev + ' of ' + counts.total);
+        seg.setAttribute('aria-label', fill(I18N.bar_aria, {
+          repo: repo.name, count: counts[sev], sev: sev, total: counts.total
+        }));
         const describe = () => showTip(seg, repo.name,
           SEVERITIES.filter(s => counts[s]).map(s => ({
             color: SEV_VAR[s], value: fmt(counts[s]), label: s
@@ -719,9 +740,12 @@ function renderRepoBars(rows) {
   const shown = entries.reduce((sum, [, c]) => sum + c.total, 0);
   const top = entries[0];
   repoNote.textContent = top && shown > 0
-    ? fmt(shown) + ' findings shown. ' + REPOS.get(top[0]).name + ' alone holds ' +
-      Math.round(top[1].total / shown * 100) + '% of them.'
-    : 'No findings match the current filters.';
+    ? fill(I18N.repo_note, {
+        shown: fmt(shown),
+        name: REPOS.get(top[0]).name,
+        pct: Math.round(top[1].total / shown * 100)
+      })
+    : I18N.no_match_filters;
 }
 
 /* ---------------- chart: most affected packages ---------------- */
@@ -759,10 +783,10 @@ function renderPackageBars(rows) {
 
     const track = document.createElement('div');
     track.className = 'pkg-track';
-    const fill = document.createElement('div');
-    fill.className = 'pkg-fill';
-    fill.style.width = (n / max * 100).toFixed(2) + '%';
-    track.appendChild(fill);
+    const fillBar = document.createElement('div');
+    fillBar.className = 'pkg-fill';
+    fillBar.style.width = (n / max * 100).toFixed(2) + '%';
+    track.appendChild(fillBar);
 
     row.append(head, track);
     pkgBars.appendChild(row);
@@ -772,15 +796,14 @@ function renderPackageBars(rows) {
     const empty = document.createElement('p');
     empty.className = 'axis-note';
     empty.style.borderTop = '0';
-    empty.textContent = 'No packages match the current filters.';
+    empty.textContent = I18N.no_packages;
     pkgBars.appendChild(empty);
     pkgNote.textContent = '';
     return;
   }
   pkgNote.textContent = ranked.length > PKG_LIMIT
-    ? 'Top ' + PKG_LIMIT + ' of ' + fmt(ranked.length) +
-      ' affected packages. Advisories per package, not per repository.'
-    : fmt(ranked.length) + ' affected packages. Advisories per package, not per repository.';
+    ? fill(I18N.pkg_note_top, { limit: PKG_LIMIT, total: fmt(ranked.length) })
+    : fill(I18N.pkg_note_all, { total: fmt(ranked.length) });
 }
 
 /* ---------------- table ---------------- */
@@ -818,7 +841,7 @@ function renderTable(rows) {
     const td = document.createElement('td');
     td.colSpan = 7;
     td.className = 'empty';
-    td.textContent = 'No findings match the current filters.';
+    td.textContent = I18N.no_match_filters;
     tr.appendChild(td);
     body.appendChild(tr);
     tableCount.textContent = '';
@@ -869,7 +892,7 @@ function renderTable(rows) {
       fix.append(document.createTextNode(f.installed + ' \\u2192 '));
       const none = document.createElement('span');
       none.className = 'pill';
-      none.textContent = 'no fix yet';
+      none.textContent = I18N.no_fix_yet;
       fix.appendChild(none);
     }
 
@@ -897,9 +920,8 @@ function renderTable(rows) {
   body.appendChild(frag);
 
   tableCount.textContent = sorted.length > ROW_LIMIT
-    ? 'Showing the first ' + fmt(ROW_LIMIT) + ' of ' + fmt(sorted.length) +
-      ' matching findings. Narrow the filters to see the rest.'
-    : fmt(sorted.length) + ' findings listed.';
+    ? fill(I18N.table_truncated, { limit: fmt(ROW_LIMIT), total: fmt(sorted.length) })
+    : fill(I18N.table_listed, { total: fmt(sorted.length) });
 }
 
 /* ---------------- wiring ---------------- */
@@ -908,8 +930,10 @@ const filterCount = document.getElementById('filter-count');
 
 function render() {
   const rows = SNAPSHOT.findings.filter(matches);
-  filterCount.textContent = fmt(rows.length) + ' of ' +
-    fmt(SNAPSHOT.findings.length) + ' findings';
+  filterCount.textContent = fill(I18N.filter_count, {
+    shown: fmt(rows.length),
+    total: fmt(SNAPSHOT.findings.length)
+  });
   renderRepoBars(rows);
   renderPackageBars(rows);
   renderTable(rows);
@@ -1011,8 +1035,7 @@ render();
 if (openedAt) {
   syncSeverityChips();
   document.getElementById('findings').scrollIntoView({ behavior: 'auto', block: 'start' });
-}
-"""
+}"""
 
 # ページ上で使う色。palette.md の status パレットと categorical slot 1。
 # status は severity（good -> critical の状態）に、slot 1 は単系列の棒に使う。
@@ -1023,13 +1046,15 @@ SEV_SHAPE = {
     "HIGH": '<polygon points="8,1 15.4,14.4 0.6,14.4"/>',
     "MEDIUM": '<circle cx="8" cy="8" r="6.6"/>',
 }
-def severity_note(sev, auto):
-    if sev in auto:
-        return "the policy auto-remediates these"
-    return "reported, never auto-upgraded"
 
 
 POLICY_PATH = pathlib.Path(__file__).resolve().parent.parent / "cursor-sdk" / "src" / "policy.ts"
+
+
+def severity_note(sev, auto, s):
+    if sev in auto:
+        return s["severity_note_auto"]
+    return s["severity_note_manual"]
 
 
 def read_auto_remediate_severities(path=POLICY_PATH):
@@ -1044,34 +1069,11 @@ def read_auto_remediate_severities(path=POLICY_PATH):
     return re.findall(r'"([A-Z]+)"', match.group(1))
 
 
-def policy_parameter_notes(severities):
+def policy_parameter_notes(severities, s):
     current = ", ".join(f"<code>{html.escape(sev)}</code>" for sev in severities)
     if not current:
         current = "<code>(empty)</code>"
-    items = [
-        (
-            "<code>AUTO_REMEDIATE_SEVERITIES</code> — the severities allowed to open a "
-            f"fix pull request. Currently {current}. Add another severity, such as "
-            "<code>\"MEDIUM\"</code>, to that set to auto-upgrade it too. A severity "
-            "left out of the set is reported and never auto-upgraded. This is the value "
-            "you edit."
-        ),
-        (
-            "Recommended version — a severity in the set is still refused when the advisory "
-            "has no fixed version, or the fix is not a version bump. There is no switch for "
-            "this; it is fixed in <code>decide</code>."
-        ),
-        (
-            "Downgrade — a recommended version older than the installed one is refused. "
-            "Trivy can list several fixed versions, and an older line is not applied. "
-            "Fixed in <code>decide</code>."
-        ),
-        (
-            "Major bump — a bump that raises the leading version number is included. "
-            "For a severity in the set, patch, minor, and major all open a fix pull request. "
-            "Fixed in <code>decide</code>."
-        ),
-    ]
+    items = [bullet.format(current=current) for bullet in s["policy_bullets"]]
     return "\n".join(f"    <li>{item}</li>" for item in items)
 
 
@@ -1082,10 +1084,10 @@ def sev_icon(sev, size=13):
     )
 
 
-def human_time(iso):
+def human_time(iso, unknown="unknown"):
     """ISO8601 -> "2026-09-16 06:08 UTC"。空なら unknown。"""
     if not iso:
-        return "unknown"
+        return unknown
     text = iso.replace("Z", "+00:00")
     try:
         moment = datetime.fromisoformat(text)
@@ -1094,7 +1096,10 @@ def human_time(iso):
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
 
-def render(snapshot):
+def render(snapshot, lang="en"):
+    if lang not in STRINGS:
+        raise SystemExit(f"unsupported lang: {lang!r} (choose from {', '.join(LANGS)})")
+    s = STRINGS[lang]
     repos = snapshot["repos"]
     findings = snapshot["findings"]
     owner = snapshot["owner"]
@@ -1122,7 +1127,7 @@ def render(snapshot):
         f"""    <div class="card tile">
       <span class="label">{sev_icon(sev)}<a class="sev-jump" href="#findings-{sev}" data-severity="{sev}">{sev}</a></span>
       <span class="value">{by_severity[sev]:,}</span>
-      <span class="sub">{by_severity[sev] * 100 // total if total else 0}% of findings &middot; {severity_note(sev, auto_severities)}</span>
+      <span class="sub">{by_severity[sev] * 100 // total if total else 0}% {s["of_findings"]} &middot; {severity_note(sev, auto_severities, s)}</span>
     </div>"""
         for sev in SEVERITIES
     )
@@ -1157,94 +1162,184 @@ def render(snapshot):
             for p in sorted(agent_prs, key=lambda p: (p["repo"], -p["number"]))
         )
     else:
-        pr_items = '<li><span class="pr-title">No remediation requests are open.</span></li>'
+        pr_items = f'<li><span class="pr-title">{s["pr_empty"]}</span></li>'
 
-    pr_subhead = (
-        f"{len(agent_prs)} request"
-        f"{'' if len(agent_prs) == 1 else 's'} opened by the remediation agent and still "
-        f"awaiting review. Read live from GitHub when this page was built"
-    )
-    pr_subhead += (
-        f"; {other_prs} further open pull request{'' if other_prs == 1 else 's'} "
-        f"in these repositories came from elsewhere and are not listed."
-        if other_prs
-        else "."
-    )
+    if len(agent_prs) == 1:
+        pr_subhead = s["pr_subhead_one"]
+    else:
+        pr_subhead = s["pr_subhead_many"].format(n=len(agent_prs))
+    if other_prs == 1:
+        pr_subhead += s["pr_subhead_other_one"]
+    elif other_prs:
+        pr_subhead += s["pr_subhead_other_many"].format(n=other_prs)
+    else:
+        pr_subhead += s["pr_subhead_end"]
 
     decided_packages = len({d["package"] for d in decisions if d["package"]})
-    coverage_note = (
-        f"Policy decisions in this run cover {decided_packages} of the "
-        f"{affected_packages} affected packages. Repositories with very large "
-        f"dependency trees are triaged over several runs, so the four counts below "
-        f"are the work this run got to \u2014 not a verdict on every finding above."
+    coverage_note = s["coverage_note"].format(
+        decided=decided_packages, affected=affected_packages
     )
 
-    title = "Fleet vulnerability report"
     runs_url = (
         f"https://github.com/{owner}/cursor-governance-demo/actions/workflows/"
         "fleet-governance.yml"
     )
+    policy_url = (
+        f"https://github.com/{owner}/cursor-governance-demo/blob/main/"
+        "cursor-sdk/src/policy.ts"
+    )
+    scanned_human = human_time(snapshot["scannedAt"], s["unknown_time"])
+    generated_human = human_time(snapshot["generatedAt"], s["unknown_time"])
+    scanner_name = html.escape(snapshot["scanner"])
 
-    from string import Template
+    fmt_vars = {
+        "scanner_name": scanner_name,
+        "unique_cves": f"{unique_cves:,}",
+        "affected_packages": f"{affected_packages:,}",
+        "clean_repos": clean_repos,
+        "fixable": f"{fixable:,}",
+        "total_findings": f"{total:,}",
+        "policy_url": policy_url,
+        "runs_url": runs_url,
+        "repo_count": len(repos),
+    }
 
-    page = Template(TEMPLATE).substitute(
+    def nest(key):
+        return s[key].format(**fmt_vars)
+
+    script = SCRIPT.replace(
+        "__I18N_JSON__",
+        json.dumps(s["js"], ensure_ascii=False),
+    )
+
+    page = Template(TEMPLATE).safe_substitute(
         palette=PALETTE,
-        title=title,
-        description=(
-            f"{total} open dependency vulnerabilities across {len(repos)} repositories "
-            f"owned by {owner}, as of {human_time(snapshot['scannedAt'])}."
+        html_lang=s["html_lang"],
+        other_html_lang=s["other_html_lang"],
+        self_href=s["filename"],
+        other_lang_href=s["other_filename"],
+        self_lang_label=s["self_lang_label"],
+        other_lang_label=s["other_lang_label"],
+        lang_nav_label=s["lang_nav_label"],
+        title=s["title"],
+        description=html.escape(
+            s["meta_description"].format(
+                total=f"{total:,}",
+                repos=len(repos),
+                owner=owner,
+                when=scanned_human,
+            )
         ),
+        org_before=s["org_before"],
+        org_after=s["org_after"],
         owner=html.escape(owner),
-        scanned_human=human_time(snapshot["scannedAt"]),
-        generated_human=human_time(snapshot["generatedAt"]),
-        scanner_name=html.escape(snapshot["scanner"]),
+        scanned_label=s["scanned_label"],
+        built_label=s["built_label"],
+        scanned_human=scanned_human,
+        generated_human=generated_human,
+        scanner_name=scanner_name,
+        workflow_run=s["workflow_run"],
         run_url=html.escape(snapshot["runUrl"] or runs_url, quote=True),
-        runs_url=runs_url,
+        theme_btn=s["theme_btn"],
+        snapshot_note_lead=s["snapshot_note_lead"],
+        snapshot_note_body=nest("snapshot_note_body"),
+        hero_label=s["hero_label"],
         total_findings=f"{total:,}",
-        unique_cves=f"{unique_cves:,}",
-        affected_packages=f"{affected_packages:,}",
+        hero_sub=nest("hero_sub"),
         severity_tiles=severity_tiles,
+        repos_label=s["repos_label"],
         repo_count=len(repos),
-        clean_repos=clean_repos,
+        repos_sub=nest("repos_sub"),
+        prs_label=s["prs_label"],
         agent_prs=len(agent_prs),
-        fixable=f"{fixable:,}",
+        prs_sub=s["prs_sub"],
+        fixable_label=s["fixable_label"],
         fixable_pct=fixable * 100 // total if total else 0,
+        fixable_sub=nest("fixable_sub"),
+        filters_aria=s["filters_aria"],
+        severity_label=s["severity_label"],
         severity_chips=severity_chips,
-        severity_legend=severity_legend,
+        repo_label=s["repo_label"],
+        all_repos=s["all_repos"],
         repo_options=repo_options,
+        eco_label=s["eco_label"],
+        all_ecosystems=s["all_ecosystems"],
         eco_options=eco_options,
-        auto_remediated=auto_remediated,
-        deferred=deferred,
-        already_open=already_open,
-        critical_repos=critical_repos,
+        search_label=s["search_label"],
+        search_placeholder=html.escape(s["search_placeholder"], quote=True),
+        reset=s["reset"],
+        where_h2=s["where_h2"],
+        where_sub=s["where_sub"],
+        severity_legend=severity_legend,
+        packages_h2=s["packages_h2"],
+        policy_h2=s["policy_h2"],
+        policy_sub=nest("policy_sub"),
+        policy_bullets=policy_parameter_notes(read_auto_remediate_severities(), s),
         coverage_note=coverage_note,
-        policy_url=(
-            f"https://github.com/{owner}/cursor-governance-demo/blob/main/"
-            "cursor-sdk/src/policy.ts"
-        ),
-        policy_bullets=policy_parameter_notes(read_auto_remediate_severities()),
+        auto_label=s["auto_label"],
+        auto_remediated=auto_remediated,
+        auto_sub=s["auto_sub"],
+        deferred_label=s["deferred_label"],
+        deferred=deferred,
+        deferred_sub=s["deferred_sub"],
+        already_label=s["already_label"],
+        already_open=already_open,
+        already_sub=s["already_sub"],
+        critical_repos_label=s["critical_repos_label"],
+        critical_repos=critical_repos,
+        critical_repos_sub=nest("critical_repos_sub"),
+        prs_section_h2=s["prs_section_h2"],
         pr_subhead=pr_subhead,
         pr_items=pr_items,
+        findings_h2=s["findings_h2"],
+        findings_sub=s["findings_sub"],
+        th_severity=s["th_severity"],
+        th_advisory=s["th_advisory"],
+        th_cvss=s["th_cvss"],
+        th_package=s["th_package"],
+        th_fix=s["th_fix"],
+        th_repo=s["th_repo"],
+        th_manifest=s["th_manifest"],
+        table_foot=nest("table_foot"),
+        footer_1=nest("footer_1"),
+        footer_2=nest("footer_2"),
         data_json=json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")).replace(
             "</", "<\\/"
         ),
-        script=SCRIPT,
+        script=script,
     )
     return page
 
 
+def write_pages(snapshot, out_dir, langs):
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for lang in langs:
+        target = out_dir / STRINGS[lang]["filename"]
+        target.write_text(render(snapshot, lang))
+        size = target.stat().st_size
+        print(f"{target} ({size / 1024:.0f} KB)")
+        written.append(target)
+    return written
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        description="Render fleet vulnerability Pages HTML (English and/or Japanese)."
+    )
     parser.add_argument("--snapshot", required=True, type=pathlib.Path)
     parser.add_argument("--out", required=True, type=pathlib.Path)
+    parser.add_argument(
+        "--lang",
+        choices=[*LANGS, "all"],
+        default="all",
+        help="Language to render (default: all → index.html and index.ja.html).",
+    )
     args = parser.parse_args()
 
     snapshot = json.loads(args.snapshot.read_text())
-    args.out.mkdir(parents=True, exist_ok=True)
-    target = args.out / "index.html"
-    target.write_text(render(snapshot))
-    size = target.stat().st_size
-    print(f"{target} ({size / 1024:.0f} KB)")
+    langs = LANGS if args.lang == "all" else (args.lang,)
+    write_pages(snapshot, args.out, langs)
 
 
 if __name__ == "__main__":
