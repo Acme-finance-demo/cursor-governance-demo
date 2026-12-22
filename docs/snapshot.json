@@ -1,10 +1,10 @@
 {
  "owner": "Acme-finance-demo",
- "generatedAt": "2026-12-22T04:00:59+00:00",
- "scannedAt": "2026-12-22T03:59:49.399742389Z",
+ "generatedAt": "2026-12-22T22:57:04+00:00",
+ "scannedAt": "2026-12-22T22:54:21.314827964Z",
  "scanner": "Trivy 0.74.0",
- "runId": "50967934735",
- "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/50967934735",
+ "runId": "51191407917",
+ "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/51191407917",
  "repos": [
   {
    "slug": "Acme-finance-demo/auth-service",
@@ -57,8 +57,8 @@
     "MEDIUM": 2
    },
    "packages": 1,
-   "remediationRan": false,
-   "error": "",
+   "remediationRan": true,
+   "error": "no state file (the orchestrator failed)",
    "decisions": []
   },
   {
@@ -107,15 +107,15 @@
    "ecosystems": [
     "Maven"
    ],
-   "total": 49,
+   "total": 50,
    "bySeverity": {
-    "CRITICAL": 2,
+    "CRITICAL": 3,
     "HIGH": 22,
     "MEDIUM": 25
    },
-   "packages": 14,
-   "remediationRan": false,
-   "error": "",
+   "packages": 15,
+   "remediationRan": true,
+   "error": "no state file (the orchestrator failed)",
    "decisions": []
   },
   {
@@ -134,8 +134,8 @@
     "MEDIUM": 13
    },
    "packages": 8,
-   "remediationRan": false,
-   "error": "",
+   "remediationRan": true,
+   "error": "no state file (the orchestrator failed)",
    "decisions": []
   },
   {
@@ -576,6 +576,20 @@
    "cvss": 5.9,
    "url": "https://avd.aquasec.com/nvd/cve-2026-49844",
    "published": "2026-07-10"
+  },
+  {
+   "repo": "Acme-finance-demo/spring-petclinic-cursor",
+   "target": "pom.xml",
+   "ecosystem": "Maven",
+   "package": "org.apache.tomcat.embed:tomcat-embed-core",
+   "installed": "10.1.59",
+   "fixed": "11.0.29, 10.1.62, 9.0.124",
+   "cve": "CVE-2026-118028",
+   "title": "tomcat: Apache Tomcat: RewriteValve [F]/[G]/[R] rule matches do not stop processing",
+   "severity": "CRITICAL",
+   "cvss": 9.1,
+   "url": "https://avd.aquasec.com/nvd/cve-2026-118028",
+   "published": "2026-11-19"
   },
   {
    "repo": "Acme-finance-demo/spring-petclinic-cursor",
