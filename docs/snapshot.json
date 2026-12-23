@@ -1,10 +1,10 @@
 {
  "owner": "Acme-finance-demo",
- "generatedAt": "2026-12-22T22:57:04+00:00",
- "scannedAt": "2026-12-22T22:54:21.314827964Z",
+ "generatedAt": "2026-12-23T22:48:32+00:00",
+ "scannedAt": "2026-12-23T22:45:53.351586448Z",
  "scanner": "Trivy 0.74.0",
- "runId": "51191407917",
- "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/51191407917",
+ "runId": "51456350482",
+ "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/51456350482",
  "repos": [
   {
    "slug": "Acme-finance-demo/auth-service",
@@ -107,13 +107,13 @@
    "ecosystems": [
     "Maven"
    ],
-   "total": 50,
+   "total": 53,
    "bySeverity": {
-    "CRITICAL": 3,
-    "HIGH": 22,
+    "CRITICAL": 5,
+    "HIGH": 23,
     "MEDIUM": 25
    },
-   "packages": 15,
+   "packages": 16,
    "remediationRan": true,
    "error": "no state file (the orchestrator failed)",
    "decisions": []
@@ -127,13 +127,13 @@
     "Go",
     "npm"
    ],
-   "total": 24,
+   "total": 25,
    "bySeverity": {
     "CRITICAL": 0,
-    "HIGH": 11,
+    "HIGH": 12,
     "MEDIUM": 13
    },
-   "packages": 8,
+   "packages": 9,
    "remediationRan": true,
    "error": "no state file (the orchestrator failed)",
    "decisions": []
@@ -651,6 +651,34 @@
    "repo": "Acme-finance-demo/spring-petclinic-cursor",
    "target": "pom.xml",
    "ecosystem": "Maven",
+   "package": "org.springframework.boot:spring-boot-actuator-autoconfigure",
+   "installed": "3.5.0",
+   "fixed": "",
+   "cve": "CVE-2026-59414",
+   "title": "spring-boot: Possible authorization bypass due to mismatched path normalization",
+   "severity": "CRITICAL",
+   "cvss": 9.1,
+   "url": "https://avd.aquasec.com/nvd/cve-2026-59414",
+   "published": "2026-12-02"
+  },
+  {
+   "repo": "Acme-finance-demo/spring-petclinic-cursor",
+   "target": "pom.xml",
+   "ecosystem": "Maven",
+   "package": "org.springframework.boot:spring-boot-autoconfigure",
+   "installed": "3.5.0",
+   "fixed": "",
+   "cve": "CVE-2026-59414",
+   "title": "spring-boot: Possible authorization bypass due to mismatched path normalization",
+   "severity": "CRITICAL",
+   "cvss": 9.1,
+   "url": "https://avd.aquasec.com/nvd/cve-2026-59414",
+   "published": "2026-12-02"
+  },
+  {
+   "repo": "Acme-finance-demo/spring-petclinic-cursor",
+   "target": "pom.xml",
+   "ecosystem": "Maven",
    "package": "org.springframework.boot:spring-boot-autoconfigure",
    "installed": "3.5.0",
    "fixed": "4.0.7, 3.5.15",
@@ -786,6 +814,20 @@
    "cvss": 7.5,
    "url": "https://avd.aquasec.com/nvd/cve-2026-41851",
    "published": "2026-06-09"
+  },
+  {
+   "repo": "Acme-finance-demo/spring-petclinic-cursor",
+   "target": "pom.xml",
+   "ecosystem": "Maven",
+   "package": "org.springframework:spring-web",
+   "installed": "6.2.7",
+   "fixed": "7.0.9",
+   "cve": "CVE-2026-47889",
+   "title": "org.springframework/spring-webflux: org.eclipse.jetty/jetty-core: Spring Framework: Missing SameSite attribute in WebFlux cookies on Jetty 12",
+   "severity": "HIGH",
+   "cvss": 7.5,
+   "url": "https://avd.aquasec.com/nvd/cve-2026-47889",
+   "published": "2026-08-27"
   },
   {
    "repo": "Acme-finance-demo/spring-petclinic-cursor",
@@ -1178,6 +1220,20 @@
    "cvss": 7.5,
    "url": "https://avd.aquasec.com/nvd/cve-2026-97047",
    "published": "2026-12-10"
+  },
+  {
+   "repo": "Acme-finance-demo/web-app-sample",
+   "target": "vue-js/package-lock.json",
+   "ecosystem": "npm",
+   "package": "axios",
+   "installed": "1.20.0",
+   "fixed": "1.21.0",
+   "cve": "CVE-2026-139876",
+   "title": "Axios 1.7.6 before 1.21.0 contains a prototype pollution gadget in the ...",
+   "severity": "HIGH",
+   "cvss": null,
+   "url": "https://avd.aquasec.com/nvd/cve-2026-139876",
+   "published": "2026-11-30"
   },
   {
    "repo": "Acme-finance-demo/web-app-sample",
