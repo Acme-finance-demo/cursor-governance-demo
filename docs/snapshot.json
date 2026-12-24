@@ -1,10 +1,10 @@
 {
  "owner": "Acme-finance-demo",
- "generatedAt": "2026-12-23T22:48:32+00:00",
- "scannedAt": "2026-12-23T22:45:53.351586448Z",
+ "generatedAt": "2026-12-24T22:43:27+00:00",
+ "scannedAt": "2026-12-24T22:40:58.220617613Z",
  "scanner": "Trivy 0.74.0",
- "runId": "51456350482",
- "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/51456350482",
+ "runId": "51680002617",
+ "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/51680002617",
  "repos": [
   {
    "slug": "Acme-finance-demo/auth-service",
@@ -107,13 +107,13 @@
    "ecosystems": [
     "Maven"
    ],
-   "total": 53,
+   "total": 55,
    "bySeverity": {
-    "CRITICAL": 5,
-    "HIGH": 23,
+    "CRITICAL": 6,
+    "HIGH": 24,
     "MEDIUM": 25
    },
-   "packages": 16,
+   "packages": 17,
    "remediationRan": true,
    "error": "no state file (the orchestrator failed)",
    "decisions": []
@@ -127,11 +127,11 @@
     "Go",
     "npm"
    ],
-   "total": 25,
+   "total": 26,
    "bySeverity": {
     "CRITICAL": 0,
     "HIGH": 12,
-    "MEDIUM": 13
+    "MEDIUM": 14
    },
    "packages": 9,
    "remediationRan": true,
@@ -777,6 +777,20 @@
    "repo": "Acme-finance-demo/spring-petclinic-cursor",
    "target": "pom.xml",
    "ecosystem": "Maven",
+   "package": "org.springframework:spring-beans",
+   "installed": "6.2.7",
+   "fixed": "7.0.9",
+   "cve": "CVE-2026-59282",
+   "title": "org.springframework:spring-beans: Spring Framework: Denial of Service via unbounded list growth in data binding",
+   "severity": "HIGH",
+   "cvss": 7.5,
+   "url": "https://avd.aquasec.com/nvd/cve-2026-59282",
+   "published": "2026-08-27"
+  },
+  {
+   "repo": "Acme-finance-demo/spring-petclinic-cursor",
+   "target": "pom.xml",
+   "ecosystem": "Maven",
    "package": "org.springframework:spring-core",
    "installed": "6.2.7",
    "fixed": "6.2.11",
@@ -897,6 +911,20 @@
    "severity": "CRITICAL",
    "cvss": 9.8,
    "url": "https://avd.aquasec.com/nvd/cve-2026-47890",
+   "published": "2026-08-27"
+  },
+  {
+   "repo": "Acme-finance-demo/spring-petclinic-cursor",
+   "target": "pom.xml",
+   "ecosystem": "Maven",
+   "package": "org.springframework:spring-webmvc",
+   "installed": "6.2.7",
+   "fixed": "7.0.9",
+   "cve": "CVE-2026-59313",
+   "title": "org.springframework/spring-webmvc: Spring MVC: Stream corruption via Server-Sent Events (SSE)",
+   "severity": "CRITICAL",
+   "cvss": 9.8,
+   "url": "https://avd.aquasec.com/nvd/cve-2026-59313",
    "published": "2026-08-27"
   },
   {
@@ -1239,6 +1267,20 @@
    "repo": "Acme-finance-demo/web-app-sample",
    "target": "vue-js/package-lock.json",
    "ecosystem": "npm",
+   "package": "axios",
+   "installed": "1.20.0",
+   "fixed": "0.36.0, 1.22.0",
+   "cve": "CVE-2026-144616",
+   "title": "Axios before 0.36.0 and 1.x before 1.22.0 contains an allowAbsoluteUrl ...",
+   "severity": "MEDIUM",
+   "cvss": 5.9,
+   "url": "https://avd.aquasec.com/nvd/cve-2026-144616",
+   "published": "2026-12-04"
+  },
+  {
+   "repo": "Acme-finance-demo/web-app-sample",
+   "target": "vue-js/package-lock.json",
+   "ecosystem": "npm",
    "package": "follow-redirects",
    "installed": "1.16.1",
    "fixed": "1.16.2",
@@ -1409,6 +1451,22 @@
   },
   {
    "repo": "Acme-finance-demo/web-app-sample",
+   "number": 64,
+   "title": "Bump postcss-selector-parser from 6.0.11 to 6.1.6 in /vue-js",
+   "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/64",
+   "head": "dependabot/npm_and_yarn/vue-js/postcss-selector-parser-6.1.6",
+   "createdAt": "2026-12-24T19:56:39Z"
+  },
+  {
+   "repo": "Acme-finance-demo/web-app-sample",
+   "number": 63,
+   "title": "Bump axios from 1.20.0 to 1.22.0 in /vue-js",
+   "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/63",
+   "head": "dependabot/npm_and_yarn/vue-js/axios-1.22.0",
+   "createdAt": "2026-12-24T09:16:04Z"
+  },
+  {
+   "repo": "Acme-finance-demo/web-app-sample",
    "number": 62,
    "title": "Bump github.com/klauspost/compress from 1.18.7 to 1.20.2 in /go-gin",
    "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/62",
@@ -1462,14 +1520,6 @@
    "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/56",
    "head": "cursor/cve-nanoid-048b",
    "createdAt": "2026-11-13T00:37:50Z"
-  },
-  {
-   "repo": "Acme-finance-demo/web-app-sample",
-   "number": 54,
-   "title": "Bump postcss-selector-parser from 6.0.11 to 6.1.5 in /vue-js",
-   "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/54",
-   "head": "dependabot/npm_and_yarn/vue-js/postcss-selector-parser-6.1.5",
-   "createdAt": "2026-11-04T13:00:46Z"
   },
   {
    "repo": "Acme-finance-demo/web-app-sample",
