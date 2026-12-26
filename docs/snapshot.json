@@ -1,10 +1,10 @@
 {
  "owner": "Acme-finance-demo",
- "generatedAt": "2026-12-25T22:43:13+00:00",
- "scannedAt": "2026-12-25T22:41:08.256973109Z",
+ "generatedAt": "2026-12-26T21:40:10+00:00",
+ "scannedAt": "2026-12-26T21:37:38.202190315Z",
  "scanner": "Trivy 0.74.0",
- "runId": "51858889285",
- "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/51858889285",
+ "runId": "52012268382",
+ "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/52012268382",
  "repos": [
   {
    "slug": "Acme-finance-demo/auth-service",
