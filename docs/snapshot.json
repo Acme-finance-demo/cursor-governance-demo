@@ -1,10 +1,10 @@
 {
  "owner": "Acme-finance-demo",
- "generatedAt": "2026-12-29T01:44:06+00:00",
- "scannedAt": "2026-12-29T01:41:27.704823585Z",
+ "generatedAt": "2026-12-29T23:23:54+00:00",
+ "scannedAt": "2026-12-29T23:21:37.078710024Z",
  "scanner": "Trivy 0.74.0",
- "runId": "52427009028",
- "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/52427009028",
+ "runId": "52635806048",
+ "runUrl": "https://github.com/Acme-finance-demo/cursor-governance-demo/actions/runs/52635806048",
  "repos": [
   {
    "slug": "Acme-finance-demo/auth-service",
@@ -1451,6 +1451,14 @@
   },
   {
    "repo": "Acme-finance-demo/web-app-sample",
+   "number": 65,
+   "title": "Bump node-forge from 1.3.1 to 1.6.0 in /vue-js",
+   "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/65",
+   "head": "dependabot/npm_and_yarn/vue-js/node-forge-1.6.0",
+   "createdAt": "2026-12-29T03:41:36Z"
+  },
+  {
+   "repo": "Acme-finance-demo/web-app-sample",
    "number": 64,
    "title": "Bump postcss-selector-parser from 6.0.11 to 6.1.6 in /vue-js",
    "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/64",
@@ -1480,14 +1488,6 @@
    "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/61",
    "head": "cursor/bump-klauspost-compress-cve-d287",
    "createdAt": "2026-12-11T09:11:57Z"
-  },
-  {
-   "repo": "Acme-finance-demo/web-app-sample",
-   "number": 60,
-   "title": "Bump node-forge from 1.3.1 to 1.4.4 in /vue-js",
-   "url": "https://github.com/Acme-finance-demo/web-app-sample/pull/60",
-   "head": "dependabot/npm_and_yarn/vue-js/node-forge-1.4.4",
-   "createdAt": "2026-12-03T04:13:13Z"
   },
   {
    "repo": "Acme-finance-demo/web-app-sample",
